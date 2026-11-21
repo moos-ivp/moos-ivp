@@ -38,6 +38,14 @@ cmake -S "${repo_root}/ivp/src" -B "${ivp_build_dir}" \
 cmake --build "${ivp_build_dir}" --parallel
 cmake --install "${ivp_build_dir}" --prefix "${install_prefix}"
 
+# Verify installed binaries and shared libraries work without the build tree,
+# including after moving the installation to another location.
+mv "${ivp_build_dir}" "${ivp_build_dir}-unavailable"
+mv "${install_prefix}" "${install_prefix}-relocated"
+install_prefix="${install_prefix}-relocated"
+"${install_prefix}/bin/alogscan" --version
+"${install_prefix}/bin/pHelmIvP" --version
+
 cmake -S "${script_dir}" -B "${consumer_build_dir}" \
   -DCMAKE_PREFIX_PATH="${install_prefix}" \
   -DMOOS_DIR="${moos_dir}" \

@@ -322,6 +322,13 @@ ENDFUNCTION()
 #=====================================================================
 # Part 9: Add CMake subdirs for each library and application
 #=====================================================================
+# Installed executables find the shared version library beside the bin folder.
+IF(APPLE)
+  LIST(APPEND CMAKE_INSTALL_RPATH "@loader_path/../lib")
+ELSEIF(UNIX)
+  LIST(APPEND CMAKE_INSTALL_RPATH "$ORIGIN/../lib")
+ENDIF()
+
 FOREACH(L ${IVP_LIBS_TO_BUILD} )
   SET( LIBRARY_OUTPUT_PATH "${IVP_LIB_DIRECTORY}" CACHE PATH "" FORCE ) 
   ADD_SUBDIRECTORY(${L})
@@ -331,6 +338,24 @@ FOREACH(A ${IVP_APPS_TO_BUILD})
   SET( EXECUTABLE_OUTPUT_PATH "${IVP_BIN_DIRECTORY}" CACHE PATH "" FORCE )
   ADD_SUBDIRECTORY(${A})
 ENDFOREACH(A)
+
+# A metadata-only update to ivp_release must not relink every executable.
+# Shared libraries remain build-order dependencies; static library changes
+# still trigger linking as usual.
+FOREACH(A ${IVP_APPS_TO_BUILD})
+  GET_PROPERTY(IVP_APP_TARGETS DIRECTORY ${A} PROPERTY BUILDSYSTEM_TARGETS)
+  FOREACH(T ${IVP_APP_TARGETS})
+    GET_TARGET_PROPERTY(IVP_APP_TYPE ${T} TYPE)
+    IF(IVP_APP_TYPE STREQUAL "EXECUTABLE")
+      # Build and install trees both use bin/ and lib/. Use the relative
+      # install path in both, since executables are installed by copying bin/.
+      SET_TARGET_PROPERTIES(${T} PROPERTIES
+        LINK_DEPENDS_NO_SHARED TRUE
+        BUILD_WITH_INSTALL_RPATH TRUE
+        INSTALL_RPATH_USE_LINK_PATH TRUE)
+    ENDIF()
+  ENDFOREACH()
+ENDFOREACH()
 
 FOREACH(A ${IVP_APPS_TO_BUILD_DEPRECATED})
   SET( EXECUTABLE_OUTPUT_PATH "${IVP_BIN_DIRECTORY}" CACHE PATH "" FORCE )
@@ -359,6 +384,7 @@ install(DIRECTORY ${IVP_INC_DIRECTORY}/ DESTINATION include
 SET(IVP_CMAKE_INSTALL_DIR lib/cmake/IVP)
 SET(IVP_PACKAGE_HAS_GUI ${IVP_BUILD_GUI_CODE})
 SET(IVP_PACKAGE_TARGETS "")
+LIST(APPEND IVP_PACKAGE_TARGETS "IVP::ivp_release")
 
 # Convert the source-directory names (for example, lib_mbutil) into the
 # namespaced imported targets that the installed package advertises.
