@@ -26,9 +26,20 @@
 #include <iostream>
 #include <cstdlib>
 #include "ReleaseInfo.h"
+#include "IVPVersion.h"
 #include "MBUtils.h"
 
 using namespace std;
+
+string getReleaseVersion()
+{
+  return IVP_VERSION;
+}
+
+string getReleasePackager()
+{
+  return IVP_PACKAGER;
+}
 
 //----------------------------------------------------------------
 // Procedure: showReleaseInfo
