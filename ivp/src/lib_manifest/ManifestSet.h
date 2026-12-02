@@ -71,6 +71,7 @@ class ManifestSet
   // Modifiers
   void orderNewToOld();
   void orderOldToNew();
+  void orderByName();
   void associateDependers();
   void associateLinesOfCode();
   

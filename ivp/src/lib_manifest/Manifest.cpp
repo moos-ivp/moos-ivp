@@ -161,7 +161,8 @@ string Manifest::getSynopsisStr() const
 
 bool Manifest::operator<(const Manifest& other_manifest) const
 {
-  if(m_num_date < other_manifest.getNumDate())
+  //if(m_num_date < other_manifest.getNumDate())
+  if(m_module_name < other_manifest.getModuleName())
     return(true);
 
   return(false);

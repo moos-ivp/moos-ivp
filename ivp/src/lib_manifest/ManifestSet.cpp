@@ -148,7 +148,8 @@ ManifestSet ManifestSet::getManifestSetByGroup(string group) const
     if(m_manifests[i].hasGroup(group))
       mset.addManifest(m_manifests[i]);
   }
-  
+
+  mset.orderByName(); 
   return(mset);
 }
 
@@ -421,7 +422,15 @@ void ManifestSet::orderNewToOld()
 
 void ManifestSet::orderOldToNew()
 {
-  //std::reverse_sort(m_manifests.begin(), m_manifests.end());
+  std::sort(m_manifests.rbegin(), m_manifests.rend());
+}
+
+//-----------------------------------------------------------
+// Procedure: orderByName()
+
+void ManifestSet::orderByName()
+{
+  std::sort(m_manifests.begin(), m_manifests.end());
 }
 
 //-----------------------------------------------------------

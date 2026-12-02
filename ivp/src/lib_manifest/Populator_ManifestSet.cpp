@@ -122,6 +122,11 @@ bool Populator_ManifestSet::populateLOC(string filename)
       }
     }	
 
+    cout << "module_name:" << module_name;
+    cout << ", loc=" << loc_str;
+    cout << ", foc=" << foc_str;
+    cout << ", wkyrs=" << wkyrs_str << endl;
+    
     // Handle cases where the loc file uses "app_foobar" for an app
     // that is otherwise know just as "foobar". We'll associate the
     // loc info with both names so downstream this info will be
