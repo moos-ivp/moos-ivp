@@ -940,7 +940,7 @@ bool PMV_GUI::syncNodesBtoA()
 
   //  vector<string> vnames = m_vehiset.getVehiNames();
   //if(vectorContains(vnames, curr_node))
-    mviewer->setParam("active_vehicle_name", curr_node);
+  mviewer->setParam("active_vehicle_name", curr_node);
 
   return(true);
 }
