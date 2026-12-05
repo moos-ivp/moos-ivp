@@ -37,7 +37,7 @@ ManifestSet::ManifestSet()
 }
 
 //-----------------------------------------------------------
-// Procedure: addManifest
+// Procedure: addManifest()
 
 bool ManifestSet::addManifest(Manifest new_manifest)
 {
@@ -551,6 +551,8 @@ bool ManifestSet::containsLibrary(string library) const
 
 unsigned int ManifestSet::size() const
 {
+  return(m_manifests.size()); // mikerb dec0426
+  
   unsigned int count = 0;
   for(unsigned int i=0; i<m_manifests.size(); i++) {
     if(tolower(m_manifests[i].getType()) != "group")
