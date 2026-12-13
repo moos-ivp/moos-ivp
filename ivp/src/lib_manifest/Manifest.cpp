@@ -347,6 +347,9 @@ void Manifest::print() const
   if(m_license != "")
     cout << "license  = " << m_license       << endl;
 
+  if(m_tlo_ref != "")
+    cout << "tlo_ref  = " << m_tlo_ref       << endl;
+
   if(m_lines_of_code > 0)
     cout << "lines_of_code  = " << m_lines_of_code  << endl;
 

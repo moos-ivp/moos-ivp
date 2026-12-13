@@ -64,6 +64,7 @@ class ManifestSet
 
   // Getters based on GroupName
   std::vector<std::string> getGroupSynopsis(std::string grpname) const;
+  std::string getGroupTloRef(std::string grpname) const;
   std::string getGroupDocURL(std::string grpname) const;
   std::string getGroupDistro(std::string grpname) const;
   std::string getGroupDownload(std::string grpname) const;
