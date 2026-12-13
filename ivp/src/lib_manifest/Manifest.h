@@ -7,7 +7,7 @@
 /* This file is part of MOOS-IvP                                 */
 /*                                                               */
 /* MOOS-IvP is free software: you can redistribute it and/or     */
-/* modify it under the terms of the GNU General Public License   */
+
 /* as published by the Free Software Foundation, either version  */
 /* 3 of the License, or (at your option) any later version.      */
 /*                                                               */
@@ -41,6 +41,7 @@ public:
   void setDownload(std::string s)        {m_download=s;};
   void setContactEmail(std::string s)    {m_contact_email=s;};
   void setLicense(std::string s)         {m_license=s;};
+  void setTloRef(std::string s)          {m_tlo_ref=s;};
   bool setDate(std::string s);
   void setLinesOfCode(unsigned int v)    {m_lines_of_code=v;}
   void setFilesOfCode(unsigned int v)    {m_files_of_code=v;}
@@ -68,6 +69,7 @@ public:
   std::string getDate()         const {return(m_date);};
   std::string getContactEmail() const {return(m_contact_email);};
   std::string getLicense()      const {return(m_license);};
+  std::string getTloRef()       const {return(m_tlo_ref);};
   unsigned int getLinesOfCode() const {return(m_lines_of_code);}
   unsigned int getFilesOfCode() const {return(m_files_of_code);}
   unsigned int getLinesOfCodeTot() const {return(m_lines_of_code_total);}
@@ -117,6 +119,7 @@ public:
   std::string  m_date;
   std::string  m_contact_email;
   std::string  m_license;
+  std::string  m_tlo_ref;
 
   std::vector<std::string>  m_lib_dependencies;
   std::vector<std::string>  m_app_dependers;

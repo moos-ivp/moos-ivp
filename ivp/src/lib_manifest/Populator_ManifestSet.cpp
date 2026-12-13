@@ -256,6 +256,8 @@ bool Populator_ManifestSet::populateManifest(string filename)
       }
     }
     
+    else if(param == "tlo_ref")
+      m_curr_manifest.setTloRef(value);
     else if(param == "license")
       m_curr_manifest.setLicense(value);
     else if(param == "distro")
@@ -345,6 +347,8 @@ bool Populator_ManifestSet::validLineKey(string linekey) const
   else if(linekey == "download")
     return(true);
   else if(linekey == "mod_date")
+    return(true);
+  else if(linekey == "tlo_ref")
     return(true);
 
   return(false);

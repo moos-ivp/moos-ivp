@@ -409,6 +409,22 @@ vector<string> ManifestSet::getGroupSynopsis(string grp_name) const
 }
 
 //-----------------------------------------------------------
+// Procedure: getGroupTloRef()
+
+string ManifestSet::getGroupTloRef(string grp_name) const
+{
+  string result;
+  
+  for(unsigned int i=0; i<m_manifests.size(); i++) {
+    if(tolower(m_manifests[i].getType()) == "group")
+      if(m_manifests[i].hasGroup(grp_name))
+	result = m_manifests[i].getTloRef();
+  }
+
+  return(result);
+}
+
+//-----------------------------------------------------------
 // Procedure: orderNewToOld()
 
 void ManifestSet::orderNewToOld()
