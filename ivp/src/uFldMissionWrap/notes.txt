@@ -1,0 +1,41 @@
+uFldMissionWrap
+
+  registers for MISSION_COMPLETE
+  MISSION_RESULT = vname=ben, result=pass, score=value
+
+config_params:
+
+  required_nodes = $(VAMT)
+
+  report_file = results.txt
+  
+  mission = m3_alpha
+  patch   = patch07.org
+
+publishes:
+  MISSION_COMPLETE  = true                                      
+  MISSION_PASS_ALL  = false                                     
+  MISSION_PASS_PCT  = 0.841                                     
+  MISSION_SCORE_AVG = 25.22                                     
+  MISSION_SCORE_MIN = 11.245                                    
+  MISSION_SCORE_MAX = 41.82     
+
+Macros
+  MHASH_SHORT
+  MHASH_LSHORT
+  MHASH
+  MHASH_UTC
+
+  MISSION
+  PATCH 
+  PASS_ALL
+  PASC_PCT
+  SCORE_AVG
+  SCORE_MIN
+  SCORE_MAX
+
+
+
+Lab members: Charlie Wannall, Ray Turrisi, Ethan Phan, Sophie Baldwin, Tyler Paine, Mike Benjamin, Jacob Crossma, Mike Sacarny, Thomas Tsiligiannis, Jeremy Wenger, Karan Mahesh, Supun Randeni. Not shown: Mike DeFilippo, Alyssa Hargis
+
+Robots: One Clearpath Heron, Four Blueboat USVs, two MIT Spurdog UUVs, three MIT SeaBeaver III UUVsn
