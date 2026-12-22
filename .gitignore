@@ -19,6 +19,7 @@ bin/*
 */*~
 *attic*
 ivp/missions/*/LOG*
+ivp/missions/*/vp_*.txt
 ivp/missions/*/XLOG*
 ivp/missions/*/MOOSLOG*
 ivp/missions/*/targ*
