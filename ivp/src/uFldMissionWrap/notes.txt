@@ -35,7 +35,3 @@ Macros
   SCORE_MAX
 
 
-
-Lab members: Charlie Wannall, Ray Turrisi, Ethan Phan, Sophie Baldwin, Tyler Paine, Mike Benjamin, Jacob Crossma, Mike Sacarny, Thomas Tsiligiannis, Jeremy Wenger, Karan Mahesh, Supun Randeni. Not shown: Mike DeFilippo, Alyssa Hargis
-
-Robots: One Clearpath Heron, Four Blueboat USVs, two MIT Spurdog UUVs, three MIT SeaBeaver III UUVsn

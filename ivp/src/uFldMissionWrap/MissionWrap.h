@@ -9,6 +9,7 @@
 #define MISSION_MWRAP_HEADER
 
 #include "MOOS/libMOOS/Thirdparty/AppCasting/AppCastingMOOSApp.h"
+#include "VarDataPair.h"
 #include "MWrap.h"
 
 class MissionWrap : public AppCastingMOOSApp
@@ -30,15 +31,19 @@ class MissionWrap : public AppCastingMOOSApp
   bool buildReport();
 
  protected:
+  bool handleConfigFlag(std::string);
   void handleMailMissionHash(std::string);
   bool handleMailMWrap(std::string);
+  
   void updateResults();
 
   void postResultsToFile(std::vector<std::string>, bool finish);
   void postResultsToMOOS();
 
+  void postFlags(const std::vector<VarDataPair>& flags);
+
   std::string expandMacros(std::string) const;
-    
+
  private: // Configuration variables
 
   unsigned int m_required_nodes;
@@ -50,10 +55,12 @@ class MissionWrap : public AppCastingMOOSApp
 
   std::string m_mission;
   std::string m_patch;
-  
- private: // State variables
-  std::map<std::string, MWrap> m_map_wraps;
 
+  std::vector<VarDataPair> m_flags;
+
+private: // State variables
+  std::map<std::string, MWrap> m_map_wraps;
+  
   bool   m_results_posted;
   bool   m_all_pass;
   double m_pct_pass;

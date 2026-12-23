@@ -128,9 +128,11 @@ bool MissionWrap::OnStartUp()
       handled = okFileToWrite(value);
       m_report_file = value;
     }
-    else if(param == "mission")
+    else if(param == "flag") 
+      handled = handleConfigFlag(value);
+    else if((param == "mission") && (value != ""))
       handled = setNonWhiteVarOnString(m_mission, value);
-    else if(param == "patch")
+    else if((param == "patch") && (value != ""))
       handled = setNonWhiteVarOnString(m_patch, value);
 
     if(!handled)
@@ -151,6 +153,24 @@ void MissionWrap::registerVariables()
   AppCastingMOOSApp::RegisterVariables();
   Register("MISSION_WRAP", 0);
   Register("MISSION_HASH", 0);
+}
+
+
+//------------------------------------------------------------
+// Procedure: handleConfigFlag()
+
+bool MissionWrap::handleConfigFlag(string str)
+{
+  string moosvar = biteStringX(str, '=');
+  string moosval = str;
+
+  if((moosvar == "") || (moosval == ""))
+    return(false);
+  
+  VarDataPair pair(moosvar, moosval, "auto");
+  m_flags.push_back(pair);
+  
+  return(true);
 }
 
 
@@ -277,22 +297,58 @@ void MissionWrap::postResultsToFile(vector<string> columns, bool finish)
 
 void MissionWrap::postResultsToMOOS() 
 {
-  
+  postFlags(m_flags);
+
+#if 0  
   Notify("MISSION_PASS_ALL", boolToString(m_all_pass));
   Notify("MISSION_PASS_PCT", doubleToStringX(m_pct_pass,3));
   Notify("MISSION_SCORE_AVG", m_avg_score);
   Notify("MISSION_SCORE_MIN", m_min_score);
   Notify("MISSION_SCORE_MAX", m_max_score);
   Notify("MISSION_EVALUATED", "true");
- 
+#endif
+  
   m_results_posted = true;
 }
+
+//------------------------------------------------------------
+// Procedure: postFlags()
+
+void MissionWrap::postFlags(const vector<VarDataPair>& flags)
+{
+  for(unsigned int i=0; i<flags.size(); i++) {
+    VarDataPair pair = flags[i];
+    string moosvar = pair.get_var();
+    string postval;
+
+    // If posting is a double, just post. No macro expansion
+    if(!pair.is_string()) {
+      double dval = pair.get_ddata();
+      postval = doubleToStringX(dval,4);
+      Notify(moosvar, dval);
+    }
+    // Otherwise if string posting, handle macro expansion
+    else {
+      postval = stripBlankEnds(pair.get_sdata());
+      postval = expandMacros(postval);
+      if(postval != "")
+        Notify(moosvar, postval);
+    }
+    reportEvent(moosvar + "=" + postval);
+  }
+}
+
 
 //-----------------------------------------------------------
 // Procedure: expandMacros()
 
 string MissionWrap::expandMacros(string sdata) const
 {
+  // Handle mission name and patch if provided
+  if(strContains(sdata, "$[MISSION]"))
+    sdata = macroExpand(sdata, "MISSION", m_mission);
+  if(strContains(sdata, "$[PATCH]"))
+    sdata = macroExpand(sdata, "PATCH", m_patch);
 
   // Handle Mission Hash macros
   if(strContains(sdata, "$[MHASH_SHORT]"))
