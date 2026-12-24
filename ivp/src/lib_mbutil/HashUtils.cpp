@@ -77,6 +77,23 @@ string missionHashShort(string full)
 
 
 //---------------------------------------------------------
+// Procedure: missionHashFull(string)
+//   Example: 221103-0834K-FOXY-WEED  
+//            ==> 221103-0834K-FOXY-WEED
+//   Example: mhash=240121-1540N-LIVE-GULL,utc=170528.23
+//            ==> 240121-1540N-LIVE-GULL,utc=170528.23 ==> LIVE-GULL 
+
+string missionHashFull(string orig)
+{
+  string mhash = orig;
+  if(strContains(orig, "mhash="))
+    mhash = tokStringParse(orig, "mhash", ',', '=');
+    
+  return(mhash);
+}
+
+
+//---------------------------------------------------------
 // Procedure: missionHashLShort(string)
 //   Example: 221103-0834K-FOXY-WEED  ==> K-FOXY-WEED
 //   Example: mhash=240121-1540N-LIVE-GULL,utc=170528.23 ==> N-LIVE-GULL 

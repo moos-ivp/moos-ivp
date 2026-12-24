@@ -107,7 +107,10 @@ protected: // intermediate or object global variables.
   // Time/Distance efficiency state information
   bool      m_odo_set_flag;
   bool      m_odo_leg_disq;
+
+  double    m_time_total_settime;
   double    m_odo_settime;
+
   double    m_odo_setx;
   double    m_odo_sety;
   bool      m_odo_virgin;

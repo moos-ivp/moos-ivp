@@ -1,0 +1,53 @@
+//-------------------------------------------------
+// NAME: M. Benjamin, MIT MechE
+// FILE: alpha.moos
+//-------------------------------------------------
+
+ServerHost = localhost
+ServerPort = 9005
+Community  = alpha
+	
+MOOSTimeWarp = 1
+
+// Forest Lake
+LatOrigin  = 43.825300 
+LongOrigin = -70.330400 
+
+//------------------------------------------
+// Antler configuration block
+
+ProcessConfig = ANTLER
+{
+  MSBetweenLaunches = 200
+
+  Run = MOOSDB		    @ NewConsole = false
+  Run = pHelmIvP	    @ NewConsole = false
+  Run = uProcessWatch	@ NewConsole = false
+}
+
+//------------------------------------------
+// uProcessWatch config block
+
+ProcessConfig = uProcessWatch
+{
+  AppTick   = 4
+  CommsTick = 4
+
+  summary_wait = 5
+  watch_all    = true
+}
+
+//------------------------------------------
+// pHelmIvP config block
+
+ProcessConfig = pHelmIvP
+{
+	app_logging = true
+	
+  bhv_dir_not_found_ok = true
+
+	  verbose = terse
+  behaviors = alpha.bhv
+     domain = course:0:359:360
+     domain = speed:0:4:21
+}

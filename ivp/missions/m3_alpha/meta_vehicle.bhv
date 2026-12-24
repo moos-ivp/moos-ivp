@@ -42,7 +42,9 @@ Behavior=BHV_Waypoint
   updates   = RETURN_UPDATE
   endflag   = RETURN = false
   endflag   = DEPLOY = false
-  endflag   = MISSION_WRAP = vname=$[OWNSHIP],pass=true
+  endflag   = MISSION_WRAP = vname=$[OWNSHIP],pass=true,score=$[ODO_DIST_ALL],utc=$[UTC]
+
+	efficiency_measure = all
 	
            speed = 2.0
   capture_radius = 2.0

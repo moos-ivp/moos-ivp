@@ -59,6 +59,13 @@ ProcessConfig = uFldMissionWrap
   report_file = results.txt
 	required_nodes = $(VAMT)
 
+	flag = MISSION_EVALUATED = true                               
+  flag = MISSION_PASS_ALL  = $[ALL_PASS]                        
+  flag = MISSION_PASS_PCT  = $[PCT_PASS]                        
+  flag = MISSION_AVG_SCORE = $[AVG_SCORE]                       
+  flag = MISSION_MIN_SCORE = $[MIN_SCORE]                       
+  flag = MISSION_MAX_SCORE = $[MAX_SCORE] 
+	
 	prereport_column = date=$[DATE]
 	report_column = mhash=$[MHASH]
 	report_column = all_pass=$[ALL_PASS]

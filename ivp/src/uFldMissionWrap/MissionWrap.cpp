@@ -177,12 +177,12 @@ bool MissionWrap::handleConfigFlag(string str)
 //---------------------------------------------------------
 // Procedure: handleMailMissionHash()
 
-void MissionWrap::handleMailMissionHash(string sval)
+void MissionWrap::handleMailMissionHash(string mhash_str)
 {
-  m_mission_hash = sval;
-  m_mhash_short  = missionHashShort(m_mission_hash);
-  m_mhash_lshort = missionHashLShort(m_mission_hash);
-  m_mhash_utc    = missionHashUTC(m_mission_hash);
+  m_mhash_full   = missionHashFull(mhash_str);
+  m_mhash_short  = missionHashShort(mhash_str);
+  m_mhash_lshort = missionHashLShort(mhash_str);
+  m_mhash_utc    = missionHashUTC(mhash_str);
 }
 
 //---------------------------------------------------------
@@ -299,15 +299,6 @@ void MissionWrap::postResultsToMOOS()
 {
   postFlags(m_flags);
 
-#if 0  
-  Notify("MISSION_PASS_ALL", boolToString(m_all_pass));
-  Notify("MISSION_PASS_PCT", doubleToStringX(m_pct_pass,3));
-  Notify("MISSION_SCORE_AVG", m_avg_score);
-  Notify("MISSION_SCORE_MIN", m_min_score);
-  Notify("MISSION_SCORE_MAX", m_max_score);
-  Notify("MISSION_EVALUATED", "true");
-#endif
-  
   m_results_posted = true;
 }
 
@@ -354,7 +345,7 @@ string MissionWrap::expandMacros(string sdata) const
   if(strContains(sdata, "$[MHASH_SHORT]"))
     sdata = macroExpand(sdata, "MHASH_SHORT", m_mhash_short);
   if(strContains(sdata, "$[MHASH]"))
-    sdata = macroExpand(sdata, "MHASH", m_mission_hash);
+    sdata = macroExpand(sdata, "MHASH", m_mhash_full);
   if(strContains(sdata, "$[MHASH_LSHORT]"))
     sdata = macroExpand(sdata, "MHASH_LSHORT", m_mhash_lshort);
   if(strContains(sdata, "$[MHASH_UTC]"))
@@ -362,7 +353,7 @@ string MissionWrap::expandMacros(string sdata) const
 
   // Handle Result macros
   if(strContains(sdata, "$[ALL_PASS]")) 
-    sdata = macroExpand(sdata, "ALL_PASS", m_all_pass);
+    sdata = macroExpandBool(sdata, "ALL_PASS", m_all_pass);
   if(strContains(sdata, "$[PCT_PASS]")) 
     sdata = macroExpand(sdata, "PCT_PASS", m_pct_pass);
   if(strContains(sdata, "$[AVG_SCORE]")) 
@@ -374,7 +365,7 @@ string MissionWrap::expandMacros(string sdata) const
 
   // Handle Time/Date macros
   if(strContains(sdata, "$[YEAR]")) 
-    sdata = macroExpand(sdata, "MONTH", getCurrYear());
+    sdata = macroExpand(sdata, "YEAR", getCurrYear());
   if(strContains(sdata, "$[MONTH]")) 
     sdata = macroExpand(sdata, "MONTH", getCurrMonth());
   if(strContains(sdata, "$[DAY]")) 

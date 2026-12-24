@@ -1,0 +1,17 @@
+
+~abe BHV_Waypoint@return::capture_radius = 777777777
+~ben BHV_Waypoint@return::capture_radius = 999999999
+ben BHV_Waypoint@return::capture_radius = 333333333
+
+BHV_Waypoint@waypt_survey::slip_radius = 222222222222222
+
+//----------------------------------------------
+Behavior = BHV_ConstantSpeed
+{
+  pwt       = 100
+  name      = constv
+  condition = MODE==RETURNING
+
+    	speed = 3
+}
+	

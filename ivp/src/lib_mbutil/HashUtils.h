@@ -30,6 +30,7 @@
 #include <string>
 
 std::string missionHash();
+std::string missionHashFull(std::string);
 std::string missionHashShort(std::string);
 std::string missionHashLShort(std::string);
 

@@ -1,0 +1,55 @@
+
+initialize  RETURN  = true
+initialize  TRANSIT = happy
+initialize  FOO = bar
+
+set MODE = ACTIVE {
+  DEPLOY = true12
+} INACTIVE
+
+set MODE = RETURNING {
+  MODE = ACTIVE
+  RETURN = true123
+} 
+
+//----------------------------------------------
+Behavior = BHV_StationKeep
+{
+  name         = station-keep
+  pwt          = 1008
+  condition    = MODE==STATION-KEEPING
+
+  inner_radius = 51111
+  outer_radius = 11111 
+    swing_time = 71111
+    transit_speed = 99
+}
+
+#abe BHV_Waypoint@return::capture_radius = 8
+
+BHV_Waypoint@waypt_survey::slip_radius = 90.4
+
+//----------------------------------------------
+Behavior = BHV_ConstantSpeed
+{
+  pwt       = 100
+  name      = constv
+  condition = MODE==RETURNING
+
+    	speed = 3
+}
+	
+
+//----------------------------------------------
+Behavior = BHV_Waypoint
+{
+  pwt       = 100
+  name      = return99
+  condition = MODE==RETURNING
+  endflag   = RETURNED=true
+
+  capture_radius = 5.0
+     slip_radius = 19.0
+           point = 60,-40
+}
+

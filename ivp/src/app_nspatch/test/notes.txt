@@ -1,0 +1,16 @@
+
+
+Usage
+
+
+(1) nsplug meta_vehicle.moos plugs.moos targ_abe.moos
+
+// Patch the meta file? Or Patch the targ file?
+
+(2a) nspatch targ_abe.moos patch.xmoos targ_abe.moosx
+
+Lean into the use of the targ_*.moosx as structure as a moos file that
+has been plugged and patched.
+
+
+     nspatch targ_abe.moos patch.xmoos targ_abe.moos

@@ -68,7 +68,7 @@ private: // State variables
   double m_min_score;
   double m_max_score;
 
-  std::string m_mission_hash;
+  std::string m_mhash_full;
   std::string m_mhash_short;
   std::string m_mhash_lshort;
   double      m_mhash_utc;  

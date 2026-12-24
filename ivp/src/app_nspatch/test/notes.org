@@ -1,0 +1,5 @@
+
+
+* Intended use
+
+1. nsplug ARGS meta_mission.moos targ_mission.moos

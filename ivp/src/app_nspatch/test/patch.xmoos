@@ -1,0 +1,26 @@
+MOOSTimeWarp = 15
+
+#abe pHelmIvP::verbose = false
+
+ANTLER::Run = pFooBar @ NewConsole=false
+
+ProcessConfig = uProcessWatch
+{
+  AppTick   = 4
+  CommsTick = 66
+
+  summary_wait = 555
+  watch_all = false
+  nowatch = uMAC
+}
+
+ProcessConfig = pAutoPoke
+{
+  AppTick    = 2
+  CommsTick  = 2
+
+  flag = DEPLOY_ALL=true 
+  flag = MOOS_MANUAL_OVERRIDE_ALL=false
+
+        required_nodes = 1
+}

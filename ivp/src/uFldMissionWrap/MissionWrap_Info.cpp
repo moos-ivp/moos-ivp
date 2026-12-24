@@ -110,17 +110,12 @@ void showInterfaceAndExit()
   blk("                                                                ");
   blk("SUBSCRIPTIONS:                                                  ");
   blk("------------------------------------                            ");
-  blk("  MISSION_WRAP = vname=ben,pass=true,score=83                   ");
+  blk("  MISSION_WRAP = vname=ben,pass=true,score=83,utc=1797976123.31 ");
   blk("  MISSION_HASH = mhash=261222-1636V-BASS-GLEE,utc=1797975404.81 ");
   blk("                                                                ");
   blk("PUBLICATIONS:                                                   ");
   blk("------------------------------------                            ");
-  blk("  MISSION_COMPLETE  = true                                      ");
-  blk("  MISSION_PASS_ALL  = false                                     ");
-  blk("  MISSION_PASS_PCT  = 0.841                                     ");
-  blk("  MISSION_SCORE_AVG = 25.22                                     ");
-  blk("  MISSION_SCORE_MIN = 11.245                                    ");
-  blk("  MISSION_SCORE_MAX = 41.82                                     ");
+  blk("  Any configured event flags. No other postings hard-coded.     ");
   blk("                                                                ");
   exit(0);
 }
