@@ -81,7 +81,7 @@ string missionHashShort(string full)
 //   Example: 221103-0834K-FOXY-WEED  
 //            ==> 221103-0834K-FOXY-WEED
 //   Example: mhash=240121-1540N-LIVE-GULL,utc=170528.23
-//            ==> 240121-1540N-LIVE-GULL,utc=170528.23
+//            ==> 240121-1540N-LIVE-GULL
 
 string missionHashFull(string orig)
 {

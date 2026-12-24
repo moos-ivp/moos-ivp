@@ -74,6 +74,8 @@ MWrap stringToMWrap(string str)
     else if(param == "pass") {
       if(tolower(value) == "true")
 	mwrap.setPass(true);
+      else
+	mwrap.setPass(false);	
     }
     else if(param == "score")
       mwrap.setScore(atof(value.c_str()));
