@@ -20,7 +20,7 @@ using namespace std;
 MissionWrap::MissionWrap()
 {
   // Config vars
-  m_required_nodes = 0;
+  m_required_nodes = 1;
   m_colsep=",";
   
   // State vars
@@ -30,6 +30,8 @@ MissionWrap::MissionWrap()
   m_avg_score = 0;
   m_min_score = 0;
   m_max_score = 0;
+
+  m_mhash_utc = 0;
 }
 
 //---------------------------------------------------------
@@ -134,6 +136,8 @@ bool MissionWrap::OnStartUp()
       handled = setNonWhiteVarOnString(m_mission, value);
     else if((param == "patch") && (value != ""))
       handled = setNonWhiteVarOnString(m_patch, value);
+    else
+      handled = false;
 
     if(!handled)
       reportUnhandledConfigWarning(orig);
