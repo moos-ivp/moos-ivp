@@ -37,11 +37,11 @@ string MWrap::getSpec() const
     spec = "vname=" + m_vname;
 
   if(m_pass_set)
-    spec = ",pass=" + boolToString(m_pass);
+    spec += ",pass=" + boolToString(m_pass);
   if(m_score_set)
-    spec = ",score=" + doubleToStringX(m_score,4);
+    spec += ",score=" + doubleToStringX(m_score,4);
   if(m_utc != 0)
-    spec = ",utc=" + doubleToStringX(m_utc,2);
+    spec += ",utc=" + doubleToStringX(m_utc,2);
 
   return(spec);
 }

@@ -26,7 +26,7 @@ void showSynopsis()
   blk("  all MISSION_WRAP messages have been received, it will write   ");
   blk("  user configured results to a file, and user configure flags   ");
   blk("  to the MOOSDB. Typically one flag is an end-of-mission flag   ");
-  blk("  such as MISION_EVALUATED=true, which may be just the thing    ");
+  blk("  such as MISSION_EVALUATED=true, which may be just the thing   ");
   blk("  to trigger a mission supervisor app to bring down the mission.");
 }
 
