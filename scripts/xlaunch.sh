@@ -6,6 +6,7 @@
 #----------------------------------------------------------
 # Catch SIGTERM so we dont come down with our own kill below
 trap "echo xlaunch.sh has received sigterm" SIGTERM
+#trap "echo xlaunch.sh has received sigint" SIGINT
 
 #  Part 1: Declare global var defaults
 ME=`basename "$0"`
@@ -63,7 +64,13 @@ fi
 # Part 4: Monitor mission, kill MOOS processes when done
 uMayFinish --max_time=${MAX_TIME} targ_shoreside.moos
 # Part 5: Bring down the launched mission
-pkill -INT -P $$
+echo "Preparing to kill...."
+#pgrep -a -P $$
+pkill -g 0 -x pAntler
+#kill -s SIGTERM 0
+#pkill -INT -P $$
+#kill -INT -- "$$"
+echo "DONE killing"
 # Part 6: sleep 2 secs to let mission processes come down.
 sleep 2
 
