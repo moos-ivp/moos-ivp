@@ -15,6 +15,7 @@ trap 'pkill -g 0 -x pAntler' SIGTERM
 ME=`basename "$0"`
 CMD_ARGS=""
 VERBOSE=""
+JUST_MAKE=""
 MAX_TIME="300"
 LAUNCH_FLOW_DOWN_ARGS="-x "
 POST_PROC_FLOW_DOWN_ARGS=""
@@ -24,7 +25,7 @@ POST_PROC=""
 for ARGI; do
     CMD_ARGS+=" ${ARGI}"
     if [ "${ARGI}" = "--help" -o "${ARGI}" = "-h" ]; then
-	echo "xlaunch.sh [OPTIONS] [time_warp]     "
+	echo "xlaunch.sh [OPTIONS]                                   "
 	echo "Synopsis:                                              " 
 	echo "  Launch a mission, auto-started with pAutoPoke, run   "
 	echo "  uMayFinish, wait for exit, bring the mission down.   " 
@@ -37,6 +38,7 @@ for ARGI; do
 	echo "                                                       " 
 	echo "Options:                                               " 
 	echo "  --help, -h         Show this help message            " 
+	echo "  --just_make, -j    Only create targ files            "
 	echo "  --verbose, -v      Verbose output                    " 
 	echo "  --max_time=<secs>  Max time passed to uMayFinish     "
 	echo "  --pp               Invoke post_process.sh if exists  "
@@ -45,15 +47,16 @@ for ARGI; do
 	echo "  --pp_zbatch=<name> Name of ZBatch                    "
 	echo "  --pp_archive       Archive the results               "
 	echo "                                                       " 
-	echo "Option Examples for post_process.sh:                   " 
+	echo "Option Examples for launch.sh:                         " 
+	echo "  12                 Run with time warp 12             "
 	echo "  --just_make, -j    Only create targ files            "
 	echo "  --max_time=<secs>  Max time passed to uMayFinish     "
 	echo "  --nogui, -n        Do not launch with a GUI          "
 	exit 0;
     elif [ "${ARGI}" = "--verbose" -o "${ARGI}" = "-v" ]; then
         VERBOSE=$ARGI
-    elif [ "${ARGI//[^0-9]/}" = "$ARGI" -a "$TIME_WARP" = 1 ]; then 
-	LAUNCH_FLOW_DOWN_ARGS+="${ARGI} "
+    elif [ "${ARGI}" = "--just_make" -o "${ARGI}" = "-j" ]; then
+	JUST_MAKE=$ARGI
     elif [ "${ARGI:0:11}" = "--max_time=" ]; then
         MAX_TIME="${ARGI#--max_time=*}"
     elif [ "${ARGI}" = "--pp" ]; then
@@ -69,6 +72,11 @@ vecho "XLaunchArgs:$CMD_ARGS"
 
 # Part 3: Launch mission
 ./launch.sh $LAUNCH_FLOW_DOWN_ARGS $JUST_MAKE
+if [ $? != 0 ]; then
+    echo "Error launching the mission. Exiting"
+    exit 1
+fi
+
 if [ "${JUST_MAKE}" != "" ]; then
     echo "Launch with JUST_MAKE completed. Exiting."
     exit 0
@@ -111,4 +119,4 @@ if [ "${POST_PROC}" != "" ]; then
     fi
     
 fi
-
+exit 0
