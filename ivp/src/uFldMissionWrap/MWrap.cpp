@@ -74,6 +74,8 @@ MWrap stringToMWrap(string str)
     else if(param == "pass") {
       if(tolower(value) == "true")
 	mwrap.setPass(true);
+      else if(value == "1")
+	mwrap.setPass(true);
       else
 	mwrap.setPass(false);	
     }
