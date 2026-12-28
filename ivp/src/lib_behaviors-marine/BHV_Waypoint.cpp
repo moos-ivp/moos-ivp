@@ -110,6 +110,9 @@ BHV_Waypoint::BHV_Waypoint(IvPDomain gdomain) :
   m_time_total_odo    = 0;
   m_time_total_linear = 0;
 
+  m_odo_settime = 0;
+  m_time_total_settime = 0;
+  
   m_osx_prev = 0;
   m_osy_prev = 0;
 
@@ -1015,10 +1018,14 @@ void BHV_Waypoint::updateOdoDistance()
 {
   if(!m_odo_virgin) {
     double delta = distPointToPoint(m_osx, m_osy, m_osx_prev, m_osy_prev);
-    m_dist_leg_odo += delta;
+    m_dist_leg_odo   += delta;
+    m_dist_total_odo += delta;
+    m_time_total_odo  = getBufferCurrTime() - m_time_total_settime;
   }
-  else
+  else {
+    m_time_total_settime = getBufferCurrTime();
     m_odo_virgin = false;
+  }
 
   m_osx_prev = m_osx;
   m_osy_prev = m_osy;
@@ -1059,19 +1066,15 @@ void BHV_Waypoint::markOdoLeg()
     m_time_total_linear += time_leg_linear;
   }
 
-  // Part 2A: Note the actual odometry distance travelled
-  double dist_leg_odo = m_dist_leg_odo;
-  m_dist_total_odo += dist_leg_odo;
-
   // Part 2B: Note the actual time travelled
   double time_leg_odo = getBufferCurrTime() - m_odo_settime;
-  m_time_total_odo += time_leg_odo;
+  //m_time_total_odo += time_leg_odo;
 
 
   // Part 3A: Calculate the Leg Odo Efficiency
   double leg_odo_efficiency = 0;
-  if(dist_leg_odo > 0)
-    leg_odo_efficiency = dist_leg_linear / dist_leg_odo;
+  if(m_dist_leg_odo > 0)
+    leg_odo_efficiency = dist_leg_linear / m_dist_leg_odo;
 
   // Part 3B: Calculate the Leg Time Efficiency
   double leg_time_efficiency = 0;
@@ -1092,7 +1095,7 @@ void BHV_Waypoint::markOdoLeg()
   string str = "vname=" + m_us_name;
   str += ", bhv_name=" + m_descriptor;
   str += ", linear_dist=" + doubleToStringX(dist_leg_linear, 1);
-  str += ", odo_dist=" +  doubleToStringX(dist_leg_odo,1);
+  str += ", odo_dist=" +  doubleToStringX(m_dist_leg_odo,1);
   str += ", efficiency_dist=" +  doubleToStringX(leg_odo_efficiency, 3);
   str += ", linear_time=" + doubleToStringX(time_leg_linear, 1);
   str += ", odo_time=" +  doubleToStringX(time_leg_odo,1);
@@ -1207,6 +1210,14 @@ string BHV_Waypoint::expandMacros(string sdata)
   sdata = macroExpand(sdata, "LEAD_DAMPER", m_lead_damper);
   sdata = macroExpand(sdata, "ORDER", getReverseStr());
   
+  // =======================================================
+  // Expand Odometry information
+  // =======================================================
+  if(m_efficiency_measure != "off") {
+    sdata = macroExpand(sdata, "ODO_DIST_ALL", m_dist_total_odo);
+    sdata = macroExpand(sdata, "ODO_TIME_ALL", m_time_total_odo);
+    sdata = macroExpand(sdata, "ODO_DIST_LEG", m_dist_leg_odo);
+  }
   // =======================================================
   // Expand Behavior State
   // =======================================================
