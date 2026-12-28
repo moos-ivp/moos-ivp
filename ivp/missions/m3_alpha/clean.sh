@@ -33,5 +33,5 @@ if [ "${VERBOSE}" = "-v" ]; then
 fi
 rm -rf  $VERBOSE   MOOSLog_*  XLOG_* LOG_* 
 rm -f   $VERBOSE   *~  *.moos++
-rm -f   $VERBOSE   targ_* vp_* results.txt
+rm -f   $VERBOSE   targ_* vp_* 
 rm -f   $VERBOSE   .LastOpenedMOOSLogDirectory

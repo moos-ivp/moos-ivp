@@ -49,7 +49,7 @@ for ARGI; do
     elif [ "${ARGI}" = "--verbose" -o "${ARGI}" = "-v" ]; then
         VERBOSE=$ARGI
     elif [ "${ARGI}" = "--just_make" -o "${ARGI}" = "-j" ]; then
-	JUST_MAKE="yes"
+	JUST_MAKE=$ARGI
     elif [ "${ARGI:0:6}" = "--amt=" ]; then
         VAMT="${ARGI#--amt=*}"
 	if [ $VAMT -lt 1 -o $VAMT -gt $MAX_VAMT ]; then
@@ -79,7 +79,7 @@ VNAMES=(`cat vp_names.txt`)
 VCOLOR=(`cat vp_colors.txt`)
 
 #----------------------------------------------------------
-#  Part 4: Launch the processes
+#  Part 5: Launch the processes
 #----------------------------------------------------------
 if [ "${VERBOSE}" != "" ]; then
     echo "============================================"
@@ -124,7 +124,17 @@ do
     ./launch_vehicle.sh $IVARGS && sleep 0.25
 done
 
-./launch_shoreside.sh $ARGS $NOGUI --amt=$VAMT
+#------------------------------------------------------------
+#  Part 7: Launch the Shoreside mission file
+#------------------------------------------------------------
+SARGS=" --auto $NOGUI $TIME_WARP $JUST_MAKE $VERBOSE "
+vecho "Launching shoreside: $SARGS"
+./launch_shoreside.sh $SARGS
+
+if [ "${JUST_MAKE}" != "" ]; then
+    echo "$ME: Targ files made; exiting without launch."
+    exit 0
+fi
 
 #------------------------------------------------------------
 #  Part 8: Unless auto-launched, launch uMAC until mission quit
