@@ -49,7 +49,6 @@ cat > $OUTPUT <<EOF
 #!/bin/bash
 #------------------------------------------------------------
 #   Script: launch_vehicle.sh
-#  Mission: $MISSION
 #   Author: $AUTHOR
 #   LastEd: $DATE
 #------------------------------------------------------------
@@ -59,12 +58,12 @@ cat > $OUTPUT <<EOF
 vecho() { if [ "\$VERBOSE" != "" ]; then echo "\$ME: \$1"; fi }
 on_exit() { echo; echo "\$ME: Halting all apps"; kill -- -\$\$; }
 trap on_exit SIGINT
+trap '' TERM
 
 #------------------------------------------------------------
 #  Part 2: Declare global var defaults
 #------------------------------------------------------------
 ME=\`basename "\$0"\`
-CMD_ARGS=""
 TIME_WARP=1
 VERBOSE=""
 JUST_MAKE=""
@@ -74,15 +73,14 @@ AUTO_LAUNCHED="no"
 IP_ADDR="localhost"
 MOOS_PORT="9001"
 PSHARE_PORT="9201"
+VNAME="abe"
+COLOR="yellow"
+
 SHORE_IP="localhost"
 SHORE_PSHARE="9200"
 
-VNAME="abe"
-COLOR="yellow"
 XMODE="M300"
 START_POS="x=0,y=0,heading=0"  
-STOCK_SPD="1.4"
-MAX_SPD="2"
 
 # Custom
 
@@ -98,7 +96,7 @@ for ARGI; do
 	echo "  --help, -h             Show this help message  "
 	echo "  --verbose, -v          Verbose, confirm launch "
 	echo "  --just_make, -j        Only create targ files  "
-	echo "  --log_clean, -lc       Run clean.sh bef launch "
+        echo "  --log_clean, -lc       Run clean.sh bef launch "
         echo "  --auto, -a             Script launch, no uMAC  "
 	echo "                                                 "
 	echo "  --ip=<localhost>       Veh Default IP addr     "
@@ -111,8 +109,6 @@ for ARGI; do
 	echo "  --color=<yellow>       Veh color given         "
 	echo "  --sim, -s              Sim, not fld vehicle    "
 	echo "  --start_pos=<X,Y,Hdg>  Sim start pos/hdg       "
-	echo "  --stock_spd=<m/s>      Default vehicle speed   "
-	echo "  --max_spd=<m/s>        Max Sim and Helm speed  "
 	echo "                                                 "
 	echo "Options (custom):                                "
 	exit 0
@@ -122,14 +118,14 @@ for ARGI; do
         VERBOSE=\$ARGI
     elif [ "\${ARGI}" = "--just_make" -o "\${ARGI}" = "-j" ]; then
 	JUST_MAKE="yes"
-    elif [ "\${ARGI}" = "--log_clean" -o "\${ARGI}" = "-lc" ]; then
-	LOG_CLEAN="yes"
+    elif [ "\${ARGI}" = "--log_clean" -o "\${ARGI}" = "-lc" ]; then             
+        LOG_CLEAN="yes"
     elif [ "\${ARGI}" = "--auto" -o "\${ARGI}" = "-a" ]; then
         AUTO_LAUNCHED="yes" 
 
     elif [ "\${ARGI:0:5}" = "--ip=" ]; then
         IP_ADDR="\${ARGI#--ip=*}"
-    elif [ "\${ARGI:0:7}" = "--mport" ]; then
+    elif [ "\${ARGI:0:8}" = "--mport=" ]; then
 	MOOS_PORT="\${ARGI#--mport=*}"
     elif [ "\${ARGI:0:9}" = "--pshare=" ]; then
         PSHARE_PORT="\${ARGI#--pshare=*}"
@@ -146,10 +142,6 @@ for ARGI; do
         XMODE="SIM"
     elif [ "\${ARGI:0:12}" = "--start_pos=" ]; then
         START_POS="\${ARGI#--start_pos=*}"
-    elif [ "\${ARGI:0:12}" = "--stock_spd=" ]; then
-        STOCK_SPD="\${ARGI#--stock_spd=*}"
-    elif [ "\${ARGI:0:10}" = "--max_spd=" ]; then
-        MAX_SPD="\${ARGI#--max_spd=*}"
 
     else 
 	echo "\$ME: Bad Arg:[\$ARGI]. Exit Code 1."
@@ -158,7 +150,7 @@ for ARGI; do
 done
 
 #------------------------------------------------------------
-#  Part 4: If Heron hardware, set key info based on IP address
+#  Part 4: If Robot launch, set key info based on IP address
 #------------------------------------------------------------
 if [ "\${XMODE}" = "M300" ]; then
     COLOR=\`get_heron_info.sh --color --hint=\$COLOR\`
@@ -166,7 +158,7 @@ if [ "\${XMODE}" = "M300" ]; then
     FSEAT_IP=\`get_heron_info.sh --fseat\`
     VNAME=\`get_heron_info.sh --name\`
     if [ \$? != 0 ]; then
-	echo "\$ME: Problem getting Heron Info. Exit Code 2"
+	echo "\$ME: Problem getting Robot Info. Exit Code 2"
 	exit 2
     fi
 fi
@@ -185,9 +177,9 @@ if [ "\${VERBOSE}" != "" ]; then
     echo "AUTO_LAUNCHED = [\${AUTO_LAUNCHED}]"
     echo "LOG_CLEAN =     [\${LOG_CLEAN}]    "
     echo "----------------------------------"
-    echo "IP_ADDR =       [\${IP_ADDR}]      "
     echo "MOOS_PORT =     [\${MOOS_PORT}]    "
     echo "PSHARE_PORT =   [\${PSHARE_PORT}]  "
+    echo "IP_ADDR =       [\${IP_ADDR}]      "
     echo "SHORE_IP =      [\${SHORE_IP}]     "
     echo "SHORE_PSHARE =  [\${SHORE_PSHARE}] "
     echo "----------------------------------"
@@ -196,8 +188,6 @@ if [ "\${VERBOSE}" != "" ]; then
     echo "XMODE =         [\${XMODE}]        "
     echo "------------Sim-------------------"
     echo "START_POS =     [\${START_POS}]    "
-    echo "STOCK_SPD =     [\${STOCK_SPD}]    "
-    echo "MAX_SPD =       [\${MAX_SPD}]      "
     echo "------------Fld-------------------"
     echo "FSEAT_IP =      [\${FSEAT_IP}]     "
     echo "------------Custom----------------"
@@ -226,12 +216,10 @@ nsplug meta_vehicle.moos targ_\$VNAME.moos \$NSFLAGS WARP=\$TIME_WARP \\
        PSHARE_PORT=\$PSHARE_PORT     SHORE_IP=\$SHORE_IP   \\
        SHORE_PSHARE=\$SHORE_PSHARE   VNAME=\$VNAME         \\
        COLOR=\$COLOR                 XMODE=\$XMODE         \\
-       START_POS=\$START_POS         MAX_SPD=\$MAX_SPD     \\
-       FSEAT_IP=\$FSEAT_IP
+       START_POS=\$START_POS         FSEAT_IP=\$FSEAT_IP
 
 nsplug meta_vehicle.bhv targ_\$VNAME.bhv \$NSFLAGS         \\
        START_POS=\$START_POS         VNAME=\$VNAME         \\
-       STOCK_SPD=\$STOCK_SPD                               \\
 
 if [ "\${JUST_MAKE}" = "yes" ]; then
     echo "\$ME: Targ files made; exiting without launch."
