@@ -15,7 +15,6 @@ vecho() { if [ "$VERBOSE" != "" ]; then echo "$ME: $1"; fi }
 ME=`basename "$0"`
 CMD_ARGS=""
 VERBOSE="no"
-MISSION="generic_mission"
 AUTHOR="Marvin T. Moose"
 DATE=`date "+%b %d %Y"`
 OUTPUT="launch_shoreside_new.sh"
@@ -51,7 +50,6 @@ cat > $OUTPUT <<EOF
 #!/bin/bash 
 #------------------------------------------------------------ 
 #   Script: launch_shoreside.sh    
-#  Mission: $MISSION
 #   Author: $AUTHOR
 #   LastEd: $DATE
 #------------------------------------------------------------
@@ -61,23 +59,18 @@ cat > $OUTPUT <<EOF
 vecho() { if [ "\$VERBOSE" != "" ]; then echo "\$ME: \$1"; fi }
 on_exit() { echo; echo "\$ME: Halting all apps"; kill -- -\$\$; }
 trap on_exit SIGINT
+trap '' TERM
 
 #------------------------------------------------------------ 
 #  Part 2: Set global variable default values
 #------------------------------------------------------------ 
 ME=\`basename "\$0"\`
-CMD_ARGS=""
 TIME_WARP=1
 VERBOSE=""
 JUST_MAKE=""
 AUTO_LAUNCHED="no"
 LAUNCH_GUI="yes"
-
-IP_ADDR="localhost"
-MOOS_PORT="9000"
-PSHARE_PORT="9200"
-
-VNAMES=""
+VAMT="1"
 
 #------------------------------------------------------------ 
 #  Part 3: Check for and handle command-line arguments
@@ -91,22 +84,9 @@ for ARGI; do
 	echo "  --help, -h         Show this help message    " 
 	echo "  --verbose, -v      Verbose, confirm launch   "
 	echo "  --just_make, -j    Only create targ files    " 
-	echo "                                               "
-        echo "  --auto, -a                                   "
-        echo "    Auto-launched by a script.                 "
-        echo "    Will not launch uMAC as the final step.    "
-        echo "  --nogui, -n                                  "
-        echo "    Headless mode - no pMarineViewer etc       "
-	echo "                                               "
-	echo "  --ip=<localhost>                             "
-	echo "    Force pHostInfo to use this IP Address     "
-	echo "  --mport=<9000>                               "
-	echo "    Port number of this vehicle's MOOSDB port  "
-	echo "  --pshare=<9200>                              "
-	echo "    Port number of this vehicle's pShare port  "
-	echo "                                               "
-        echo "  --vnames=<vnames>                            "
-        echo "    Colon-separate list of all vehicle names   "
+        echo "  --auto, -a         Script launch, no uMAC    "
+        echo "  --nogui, -n        Headless mode             "
+        echo "  --amt=N            Num vehicles expected     "
 	exit 0
     elif [ "\${ARGI//[^0-9]/}" = "\$ARGI" -a "\$TIME_WARP" = 1 ]; then 
         TIME_WARP=\$ARGI
@@ -118,18 +98,11 @@ for ARGI; do
         AUTO_LAUNCHED="yes"
     elif [ "\${ARGI}" = "--nogui" -o "\${ARGI}" = "-n" ]; then
         LAUNCH_GUI="no"
+    elif [ "\${ARGI:0:6}" = "--amt=" ]; then
+        VAMT="\${ARGI#--amt=*}"
 
-    elif [ "\${ARGI:0:5}" = "--ip=" ]; then
-        IP_ADDR="\${ARGI#--ip=*}"
-    elif [ "\${ARGI:0:7}" = "--mport" ]; then
-	MOOS_PORT="\${ARGI#--mport=*}"
-    elif [ "\${ARGI:0:9}" = "--pshare=" ]; then
-        PSHARE_PORT="\${ARGI#--pshare=*}"
-
-    elif [ "\${ARGI:0:9}" = "--vnames=" ]; then
-        VNAMES="\${ARGI#--vnames=*}"
     else
-	echo "\$ME: Bad Arg:[\$ARGI]. Exit Code 1."
+        echo "\$ME: Bad Arg:[\$ARGI]. Exit Code 1."
 	exit 1
     fi
 done
@@ -159,12 +132,8 @@ if [ "\${VERBOSE}" != "" ]; then
     echo "JUST_MAKE =     [\${JUST_MAKE}]    "
     echo "AUTO_LAUNCHED = [\${AUTO_LAUNCHED}]"
     echo "----------------------------------"
-    echo "IP_ADDR =       [\${IP_ADDR}]      "
-    echo "MOOS_PORT =     [\${MOOS_PORT}]    "
-    echo "PSHARE_PORT =   [\${PSHARE_PORT}]  "
     echo "LAUNCH_GUI =    [\${LAUNCH_GUI}]   "
-    echo "----------------------------------"
-    echo "VNAMES =        [\${VNAMES}]       "
+    echo "VAMT =          [\${VAMT}]         "
     echo "----------------------------------"
     echo -n "Hit any key to continue launch "
     read ANSWER
@@ -173,15 +142,13 @@ fi
 #------------------------------------------------------------ 
 #  Part 6: Create the shoreside mission file
 #------------------------------------------------------------ 
-NSFLAGS="--strict --force"
+NSFLAGS="--strict --force WARP=\$TIME_WARP VAMT=\$VAMT"
 if [ "\${AUTO_LAUNCHED}" = "no" ]; then
     NSFLAGS="--interactive --force"
 fi
 
-nsplug meta_shoreside.moos targ_shoreside.moos \$NSFLAGS WARP=\$TIME_WARP \\
-       IP_ADDR=\$IP_ADDR             MOOS_PORT=\$MOOS_PORT    \\
-       PSHARE_PORT=\$PSHARE_PORT     LAUNCH_GUI=\$LAUNCH_GUI  \\
-       VNAMES=\$VNAMES                                        \\
+nsplug meta_shoreside.moos targ_shoreside.moos \$NSFLAGS \\
+       LAUNCH_GUI=\$LAUNCH_GUI
 
 if [ "\${JUST_MAKE}" = "yes" ]; then
     echo "\$ME: Targ files made; exiting without launch."
@@ -208,6 +175,7 @@ fi
 uMAC targ_shoreside.moos
 trap "" SIGINT
 kill -- -\$\$
+exit 0
 
 EOF
 

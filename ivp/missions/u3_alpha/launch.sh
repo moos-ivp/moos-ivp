@@ -41,9 +41,12 @@ for ARGI; do
     fi
 done
 
+#------------------------------------------------------------
+#  Part 4: Set starting parameters (Not used in this mission)
+#------------------------------------------------------------
 
 #----------------------------------------------------------
-#  Part 4: Launch the processes
+#  Part 5: Confirm if in Verbose Mode
 #----------------------------------------------------------
 if [ "${VERBOSE}" != "" ]; then
     echo "=================================="
@@ -57,12 +60,29 @@ if [ "${VERBOSE}" != "" ]; then
     read ANSWER
 fi
 
-./launch_shoreside.sh --auto $TIME_WARP $VERBOSE
-./launch_vehicle.sh --auto $TIME_WARP $VERBOSE --vname=alpha
-./launch_vehicle.sh --auto $TIME_WARP $VERBOSE --vname=bravo
+ARGS="--auto $TIME_WARP $VERBOSE"
+
+#------------------------------------------------------------
+#  Part 6: Launch the Vehicle(s)
+#------------------------------------------------------------
+VARGS="$ARGS "
+
+echo  "Launching vehicle: alpha"
+./launch_vehicle.sh $VARGS --vname=alpha
+
+echo  "Launching vehicle: alpha"
+./launch_vehicle.sh $VARGS --vname=bravo
+
+#------------------------------------------------------------
+#  Part 7: Launch the Shoreside
+#------------------------------------------------------------
+SARGS="$VARGS "
+vecho "Launching shoreside: $SARGS"
+
+./launch_shoreside.sh $SARGS
 
 #----------------------------------------------------------
-#  Part 5: Post Launch
+#  Part 8: Post Launch: Launch uMAC
 #----------------------------------------------------------
 uMAC -t shoreside.moos
 kill -- -$$

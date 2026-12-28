@@ -58,7 +58,7 @@ done
 #  Part 4: Set starting positions, speeds, names, colors, etc
 #------------------------------------------------------------
 INIT_VARS=" --amt=$VAMT $VERBOSE "
-./init_field2.sh $INIT_VARS
+./init_field.sh $INIT_VARS
 
 VEHPOS=(`cat vp_startpos.txt`)
 ENDPOS=(`cat vp_endpos.txt`)
@@ -80,6 +80,7 @@ if [ "${VERBOSE}" != "" ]; then
     echo "VNAMES =        [${VNAMES[*]}]              "
     echo "VCOLOR =        [${VCOLOR[*]}]              "
     echo "VEHPOS =        [${VEHPOS[*]}]              "
+    echo "--------------------------------(Custom)----"
     echo "ENDPOS =        [${ENDPOS[*]}]              "
     echo "--------------------------------------------"
     echo -n "Hit any key to continue launch "
@@ -92,7 +93,7 @@ ARGS="--auto $TIME_WARP $VERBOSE $JUST_MAKE"
 #------------------------------------------------------------
 #  Part 6: Launch the Vehicles
 #------------------------------------------------------------
-VARGS=" --auto $TIME_WARP $JUST_MAKE $VERBOSE "
+VARGS="$ARGS "
 for IX in `seq 1 $VAMT`;
 do
     IXX=$(($IX - 1))
@@ -110,10 +111,20 @@ do
 done
 
 
-./launch_shoreside.sh $ARGS
+#------------------------------------------------------------
+#  Part 7: Launch the Shoreside mission file
+#------------------------------------------------------------
+SARGS="$ARGS "
+vecho "Launching shoreside: $SARGS"
+./launch_shoreside.sh $SARGS
+
+if [ "${JUST_MAKE}" != "" ]; then
+    echo "$ME: Targ files made; exiting without launch."
+    exit 0
+fi
 
 #----------------------------------------------------------
-#  Part 5: Post Launch
+#  Part 8: Post Launch: Launch uMAC
 #----------------------------------------------------------
 uMAC -t targ_shoreside.moos
 kill -- -$$

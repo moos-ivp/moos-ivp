@@ -1,20 +1,20 @@
 #!/bin/bash
-#----------------------------------------------------------
+#------------------------------------------------------------
 #  Script: launch.sh
 #  Author: Michael Benjamin
 #  LastEd: Aug 20th 2026
-#----------------------------------------------------------         
+#------------------------------------------------------------         
 #  Part 1: Set convenience functions for producing terminal
 #          debugging output, and catching SIGINT (ctrl-c).
-#----------------------------------------------------------
+#------------------------------------------------------------
 vecho() { if [ "$VERBOSE" != "" ]; then echo "$ME: $1"; fi }
 on_exit() { echo; echo "$ME: Halting all apps"; kill -- -$$; }
 trap on_exit SIGINT
 trap '' TERM
 
-#----------------------------------------------------------
+#------------------------------------------------------------
 #  Part 2: Set global variable default values  
-#----------------------------------------------------------
+#------------------------------------------------------------
 ME=`basename "$0"`
 TIME_WARP=1
 VERBOSE=""
@@ -25,25 +25,28 @@ MAX_VAMT="25"
 # Monte
 XLAUNCHED="no"
 NOGUI=""
+# Custom
 
-#----------------------------------------------------------
+#------------------------------------------------------------
 #  Part 3: Check for and handle command-line arguments
-#----------------------------------------------------------
+#------------------------------------------------------------
 for ARGI; do
     CMD_ARGS+="${ARGI} "
     if [ "${ARGI}" = "--help" -o "${ARGI}" = "-h" ] ; then
-	echo "$ME: [OPTIONS] [time_warp]                    "
+	echo "$ME [OPTIONS] [time_warp]                     "
 	echo "                                              "
 	echo "Options:                                      "
 	echo "  --help, -h         Show this help message   "
-	echo "  --just_make, -j    Only create targ files   "
 	echo "  --verbose, -v      Verbose, confirm launch  "
+	echo "  --just_make, -j    Only create targ files   "
 	echo "  --amt=N            Num vehicles to launch   "
 	echo "                                              "
 	echo "Options (monte):                              "
 	echo "  --xlaunched, -x    Launched by xlaunch      "
 	echo "  --nogui, -ng       Headless launch, no gui  "
-	exit 0;
+	echo "                                              "
+	echo "Options (custom):                             "
+	exit 0
     elif [ "${ARGI//[^0-9]/}" = "$ARGI" -a "$TIME_WARP" = 1 ]; then 
         TIME_WARP=$ARGI
     elif [ "${ARGI}" = "--verbose" -o "${ARGI}" = "-v" ]; then
@@ -62,33 +65,34 @@ for ARGI; do
 	NOGUI="--nogui"
 
     else 
-        echo "$ME Bad arg:" $ARGI " Exiting with code: 1"
+        echo "$ME: Bad arg:" $ARGI " Exit Code 1."
         exit 1
     fi
 done
 
 #------------------------------------------------------------
-#  Part 4: Set starting positions, speeds, names, colors, etc
+#  Part 4: Set starting parameters (start pos, vnames etc)
 #------------------------------------------------------------
 INIT_VARS=" --amt=$VAMT $VERBOSE "
-./init_field2.sh $INIT_VARS
+./init_field.sh $INIT_VARS
 
 VEHPOS=(`cat vp_startpos.txt`)
-ENDPOS=(`cat vp_endpos.txt`)
 VNAMES=(`cat vp_names.txt`)
 VCOLOR=(`cat vp_colors.txt`)
+ENDPOS=(`cat vp_endpos.txt`)
 
-#----------------------------------------------------------
-#  Part 5: Launch the processes
-#----------------------------------------------------------
+#------------------------------------------------------------
+#  Part 5: Confirm if in Verbose Mode
+#------------------------------------------------------------
 if [ "${VERBOSE}" != "" ]; then
     echo "============================================"
-    echo "  launch.sh SUMMARY                         "
+    echo "  launch.sh SUMMARY             (ALL)       "
     echo "============================================"
-    echo "$ME                                         "
     echo "CMD_ARGS =      [${CMD_ARGS}]               "
     echo "TIME_WARP =     [${TIME_WARP}]              "
     echo "JUST_MAKE =     [${JUST_MAKE}]              "
+    echo "VAMT =          [${VAMT}]                   "
+    echo "MAX_VAMT =      [${MAX_VAMT}]               "
     echo "--------------------------------(VProps)----"
     echo "VNAMES =        [${VNAMES[*]}]              "
     echo "VCOLOR =        [${VCOLOR[*]}]              "
@@ -105,19 +109,18 @@ fi
 
 ARGS="--auto $TIME_WARP $VERBOSE $JUST_MAKE"
 
-
 #------------------------------------------------------------
-#  Part 6: Launch the Vehicles
+#  Part 6: Launch the Vehicle(s)
 #------------------------------------------------------------
-VARGS=" --auto $TIME_WARP $JUST_MAKE $VERBOSE "
+VARGS="$ARGS --sim "
 for IX in `seq 1 $VAMT`;
 do
     IXX=$(($IX - 1))
     IVARGS="$VARGS --mport=900${IX}  --pshare=920${IX} "
     IVARGS+=" --start_pos=${VEHPOS[$IXX]} "
-    IVARGS+=" --end_pos=${ENDPOS[$IXX]} "
     IVARGS+=" --vname=${VNAMES[$IXX]} "
     IVARGS+=" --color=${VCOLOR[$IXX]} "
+    IVARGS+=" --end_pos=${ENDPOS[$IXX]} "
     echo  "Launching vehicle: ${VNAMES[$IXX]} "
     vecho "  Launch args: $IVARGS"
 
@@ -125,9 +128,9 @@ do
 done
 
 #------------------------------------------------------------
-#  Part 7: Launch the Shoreside mission file
+#  Part 7: Launch the Shoreside
 #------------------------------------------------------------
-SARGS=" --auto $NOGUI $TIME_WARP $JUST_MAKE $VERBOSE "
+SARGS="$ARGS $NOGUI "
 vecho "Launching shoreside: $SARGS"
 ./launch_shoreside.sh $SARGS
 
@@ -137,7 +140,7 @@ if [ "${JUST_MAKE}" != "" ]; then
 fi
 
 #------------------------------------------------------------
-#  Part 8: Unless auto-launched, launch uMAC until mission quit
+#  Part 8: Post Launch: Launch uMAC, unless xlaunched
 #------------------------------------------------------------
 if [ "${XLAUNCHED}" != "yes" ]; then
     uMAC --paused targ_shoreside.moos

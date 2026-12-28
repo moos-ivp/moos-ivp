@@ -46,8 +46,16 @@ for ARGI; do
 done
 
 
+#------------------------------------------------------------
+#  Part 4: Set starting parameters (start pos, vnames etc)
+#------------------------------------------------------------
+POS1="x=0,y=-20,heading=180,speed=0"
+POS2="x=20,y=-20,heading=180,speed=0"
+PATH1="60,-40:60,-160:150,-160:180,-100:150,-40"
+PATH2="80,-60:80,-180:170,-180:200,-120:170,-60"
+
 #----------------------------------------------------------
-#  Part 4: Launch the processes
+#  Part 5: Confirm if in Verbose Mode
 #----------------------------------------------------------
 if [ "${VERBOSE}" != "" ]; then
     echo "=================================="
@@ -63,18 +71,27 @@ if [ "${VERBOSE}" != "" ]; then
 fi
 
 ARGS="--auto $TIME_WARP $VERBOSE $JUST_MAKE"
-POS1="x=0,y=-20,heading=180,speed=0"
-POS2="x=20,y=-20,heading=180,speed=0"
-PATH1="60,-40:60,-160:150,-160:180,-100:150,-40"
-PATH2="80,-60:80,-180:170,-180:200,-120:170,-60"
 
-./launch_vehicle.sh $ARGS --vname=abe --mport=9001 --pshare=9201 \
+#------------------------------------------------------------
+#  Part 6: Launch the Vehicle(s)
+#------------------------------------------------------------
+VARGS="$ARGS "
+
+echo  "Launching vehicle: abe"
+./launch_vehicle.sh $VARGS --vname=abe --mport=9001 --pshare=9201 \
 		    --start_pos=$POS1 --vpath=$PATH1
 
-./launch_vehicle.sh $ARGS --vname=ben --mport=9002 --pshare=9202 \
+echo  "Launching vehicle: ben"
+./launch_vehicle.sh $VARGS --vname=ben --mport=9002 --pshare=9202 \
 		    --start_pos=$POS2 --vpath=$PATH2
 
-./launch_shoreside.sh $ARGS
+#------------------------------------------------------------
+#  Part 7: Launch the Shoreside
+#------------------------------------------------------------
+SARGS="$VARGS "
+vecho "Launching shoreside: $SARGS"
+
+./launch_shoreside.sh $SARGS
 
 if [ "${JUST_MAKE}" != "" ]; then
     echo "$ME: Targ files made; exiting without launch."
@@ -82,7 +99,7 @@ if [ "${JUST_MAKE}" != "" ]; then
 fi
 
 #----------------------------------------------------------
-#  Part 5: Post Launch
+#  Part 8: Post Launch: Launch uMAC
 #----------------------------------------------------------
 uMAC -t targ_shoreside.moos
 kill -- -$$
