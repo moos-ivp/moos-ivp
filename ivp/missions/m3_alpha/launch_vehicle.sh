@@ -1,142 +1,209 @@
 #!/bin/bash
-#----------------------------------------------------------
+#------------------------------------------------------------
 #  Script: launch_vehicle.sh
 #  Author: Michael Benjamin
 #  LastEd: Oct 20th 2026
-#----------------------------------------------------------         
+#------------------------------------------------------------         
 #  Part 1: Set convenience functions for producing terminal
 #          debugging output, and catching SIGINT (ctrl-c).
-#----------------------------------------------------------
+#------------------------------------------------------------
 vecho() { if [ "$VERBOSE" != "" ]; then echo "$ME: $1"; fi }
 on_exit() { echo; echo "$ME: Halting all apps"; kill -- -$$; }
 trap on_exit SIGINT
 trap '' TERM
 
-#----------------------------------------------------------
-#  Part 2: Set global variable default values  
-#----------------------------------------------------------
+#------------------------------------------------------------
+#  Part 2: Declare global var defaults
+#------------------------------------------------------------
 ME=`basename "$0"`
 TIME_WARP=1
 VERBOSE=""
 JUST_MAKE=""
+LOG_CLEAN="no"
 AUTO_LAUNCHED="no"
 
+IP_ADDR="localhost"
 MOOS_PORT="9001"
-PSHARE_PORT="9001"
+PSHARE_PORT="9201"
 VNAME="abe"
 COLOR="yellow"
 
-#----------------------------------------------------------
+SHORE_IP="localhost"
+SHORE_PSHARE="9200"
+
+XMODE="M300"
+START_POS="x=0,y=0,heading=0"
+
+# Custom
+
+#------------------------------------------------------------
 #  Part 3: Check for and handle command-line arguments
-#----------------------------------------------------------
+#------------------------------------------------------------
 for ARGI; do
     CMD_ARGS+="${ARGI} "
     if [ "${ARGI}" = "--help" -o "${ARGI}" = "-h" ] ; then
-	echo "$ME: [OPTIONS] [time_warp]                      "
-	echo "                                                "
-	echo "Options:                                        "
-	echo "  --help, -h         Show this help message     "
-	echo "  --just_make, -j    Only create targ files  "
-	echo "  --verbose, -v      Verbose, confirm launch    "
-        echo "  --auto, -a         Script launch, no uMAC     "
-        echo "                                                "
-	echo "  --mport=<9001>     Vehicle MOOSDB port        "
-	echo "  --pshare=<9201>    Vehicle pShare listen port "
-        echo "                                                "
-	echo "  --vname=<abe>      Vehicle name given         "
-	echo "  --vcolor=<yellow>  Vehicle name given         "
-	echo "  --start_pos=<X,Y,H,V>  Sim start pos/hdg      "
-	echo "  --end_pos=<X,Y>    Sim end pos                "
-	exit 0;
+	echo "$ME [OPTIONS] [time_warp]                        "
+	echo "                                                 "
+	echo "Options:                                         "
+	echo "  --help, -h             Show this help message  "
+	echo "  --verbose, -v          Verbose, confirm launch "
+	echo "  --just_make, -j        Only create targ files  "
+        echo "  --log_clean, -lc       Run clean.sh bef launch "
+        echo "  --auto, -a             Script launch, no uMAC  "
+        echo "                                                 "
+	echo "  --ip=<localhost>       Veh Default IP addr     "
+	echo "  --mport=<9001>         Veh MOOSDB port         "
+	echo "  --pshare=<9201>        Veh pShare listen port  "
+	echo "  --shore=<localhost>    Shoreside IP to try     "
+	echo "  --shore_pshare=<9200>  Shoreside pShare port   "
+        echo "                                                 "
+	echo "  --vname=<abe>          Veh name given          "
+	echo "  --color=<yellow>       Veh color given         "
+	echo "  --sim, -s              Sim, not fld vehicle    "
+	echo "  --start_pos=<X,Y,Hdg>  Sim start pos/hdg       "
+	echo "                                                 "
+	echo "Options (custom):                                "
+	echo "  --end_pos=<X,Y>        Sim end pos             "
+	exit 0
     elif [ "${ARGI//[^0-9]/}" = "$ARGI" -a "$TIME_WARP" = 1 ]; then 
         TIME_WARP=$ARGI
     elif [ "${ARGI}" = "--verbose" -o "${ARGI}" = "-v" ]; then
         VERBOSE=$ARGI
     elif [ "${ARGI}" = "--just_make" -o "${ARGI}" = "-j" ]; then
 	JUST_MAKE="yes"
+    elif [ "${ARGI}" = "--log_clean" -o "${ARGI}" = "-lc" ]; then             
+        LOG_CLEAN="yes"
     elif [ "${ARGI}" = "--auto" -o "${ARGI}" = "-a" ]; then
         AUTO_LAUNCHED="yes"
+
+    elif [ "${ARGI:0:5}" = "--ip=" ]; then
+        IP_ADDR="${ARGI#--ip=*}"
     elif [ "${ARGI:0:8}" = "--mport=" ]; then
 	MOOS_PORT="${ARGI#--mport=*}"
     elif [ "${ARGI:0:9}" = "--pshare=" ]; then
         PSHARE_PORT="${ARGI#--pshare=*}"
+    elif [ "${ARGI:0:8}" = "--shore=" ]; then
+        SHORE_IP="${ARGI#--shore=*}"
+    elif [ "${ARGI:0:15}" = "--shore_pshare=" ]; then
+        SHORE_PSHARE="${ARGI#--shore_pshare=*}"
+	
     elif [ "${ARGI:0:8}" = "--vname=" ]; then
         VNAME="${ARGI#--vname=*}"
     elif [ "${ARGI:0:8}" = "--color=" ]; then
         COLOR="${ARGI#--color=*}"
-    elif [ "${ARGI:0:8}" = "--vpath=" ]; then
-	VPATH="${ARGI#--vpath=*}"
+    elif [ "${ARGI}" = "--sim" -o "${ARGI}" = "-s" ]; then
+        XMODE="SIM"
     elif [ "${ARGI:0:12}" = "--start_pos=" ]; then
         START_POS="${ARGI#--start_pos=*}"
+
     elif [ "${ARGI:0:10}" = "--end_pos=" ]; then
         END_POS="${ARGI#--end_pos=*}"
     else 
-        echo "$ME Bad arg:" $ARGI " Exiting with code: 1"
+	echo "$ME: Bad Arg:[$ARGI]. Exit Code 1."
         exit 1
     fi
 done
 
 
-#----------------------------------------------------------
-#  Part 4: Launch the processes
-#----------------------------------------------------------
+#------------------------------------------------------------
+#  Part 4: If Robot launch, set key info based on IP address
+#------------------------------------------------------------
+if [ "${XMODE}" = "M300" ]; then
+    COLOR=`get_heron_info.sh --color --hint=$COLOR`
+    IP_ADDR=`get_heron_info.sh --ip`
+    FSEAT_IP=`get_heron_info.sh --fseat`
+    VNAME=`get_heron_info.sh --name`
+    if [ $? != 0 ]; then
+	echo "$ME: Problem getting Robot Info. Exit Code 2"
+	exit 2
+    fi
+fi
+     
+#------------------------------------------------------------
+#  Part 5: If verbose, show vars and confirm before launching
+#------------------------------------------------------------
 if [ "${VERBOSE}" != "" ]; then
-    echo "=================================="
-    echo "  launch_vehicle.sh SUMMARY       "
-    echo "=================================="
+    echo "============================================"
+    echo "  launch_vehicle.sh SUMMARY           $VNAME"
+    echo "============================================"
     echo "$ME                               "
     echo "CMD_ARGS =      [${CMD_ARGS}]     "
     echo "TIME_WARP =     [${TIME_WARP}]    "
     echo "JUST_MAKE =     [${JUST_MAKE}]    "
     echo "AUTO_LAUNCHED = [${AUTO_LAUNCHED}]"
+    echo "LOG_CLEAN =     [${LOG_CLEAN}]    "
     echo "----------------------------------"
     echo "MOOS_PORT =     [${MOOS_PORT}]    "
     echo "PSHARE_PORT =   [${PSHARE_PORT}]  "
+    echo "IP_ADDR =       [${IP_ADDR}]      "
+    echo "SHORE_IP =      [${SHORE_IP}]     "
+    echo "SHORE_PSHARE =  [${SHORE_PSHARE}] "
     echo "----------------------------------"
     echo "VNAME =         [${VNAME}]        "
     echo "COLOR =         [${COLOR}]        "
+    echo "XMODE =         [${XMODE}]        "
+    echo "------------Sim-------------------"
     echo "START_POS =     [${START_POS}]    "
-    echo "END_POS =       [${END_POS}]    "
+    echo "------------Fld-------------------"
+    echo "FSEAT_IP =      [${FSEAT_IP}]     "
+    echo "------------Custom----------------"
+    echo "END_POS =       [${END_POS}]      "
     echo "----------------------------------"
-    echo "VPATH =         [${VPATH}]        "
-    echo "----------------------------------"
-    echo -n "Hit any key to continue launch "
+    echo -n "Hit any key to continue launching $VNAME "
     read ANSWER
 fi
 
-#----------------------------------------------------------
-# Part 5: Create the .moos and .bhv files
-#----------------------------------------------------------
+#------------------------------------------------------------
+#  Part 6: If Log clean before launch, do it now. 
+#------------------------------------------------------------
+if [ "$LOG_CLEAN" = "yes" -a -f "clean.sh" ]; then
+    vecho "Cleaning local Log Files"
+    ./clean.sh
+fi
 
-nsplug meta_vehicle.moos targ_$VNAME.moos --strict --force \
-       WARP=$TIME_WARP           \
-       VNAME=$VNAME              \
-       MOOS_PORT=$MOOS_PORT      \
-       PSHARE_PORT=$PSHARE_PORT  \
-       START_POS=$START_POS      \
-       COLOR=$COLOR
 
-nsplug meta_vehicle.bhv targ_$VNAME.bhv --strict --force \
-       END_POS=$END_POS          \
-       VPATH=$VPATH
+#------------------------------------------------------------
+#  Part 7: Create the .moos and .bhv files.
+#------------------------------------------------------------
+NSFLAGS="--strict --force"
+if [ "${AUTO_LAUNCHED}" = "no" ]; then
+    NSFLAGS="--interactive --force"
+fi
+
+nsplug meta_vehicle.moos targ_$VNAME.moos $NSFLAGS WARP=$TIME_WARP \
+       IP_ADDR=$IP_ADDR             MOOS_PORT=$MOOS_PORT \
+       PSHARE_PORT=$PSHARE_PORT     SHORE_IP=$SHORE_IP   \
+       SHORE_PSHARE=$SHORE_PSHARE   VNAME=$VNAME         \
+       COLOR=$COLOR                 XMODE=$XMODE         \
+       START_POS=$START_POS         FSEAT_IP=$FSEAT_IP
+
+nsplug meta_vehicle.bhv targ_$VNAME.bhv $NSFLAGS \
+       START_POS=$START_POS         VNAME=$VNAME         \
+       END_POS=$END_POS
 
 if [ "${JUST_MAKE}" = "yes" ]; then
     echo "$ME: Targ files made; exiting without launch."
     exit 0
 fi
 
-#----------------------------------------------------------
-#  Part 6: Launch the vehicle mission
-#----------------------------------------------------------
+#------------------------------------------------------------
+#  Part 8: Launch the vehicle mission
+#------------------------------------------------------------
+echo "Launching $VNAME MOOS Community. WARP="$TIME_WARP
 pAntler targ_$VNAME.moos >& /dev/null &
+echo "Done Launching $VNAME MOOS Community"
 
-#----------------------------------------------------------
-#  Part 7: Post Launch
-#----------------------------------------------------------
+#------------------------------------------------------------
+#  Part 9: If launched from script, we're done, exit now
+#------------------------------------------------------------
 if [ "${AUTO_LAUNCHED}" = "yes" ]; then
     exit 0
 fi
 
-uMAC -t $VNAME.moos
+#------------------------------------------------------------
+# Part 10: Launch uMAC until the mission is quit
+#------------------------------------------------------------
+uMAC targ_$VNAME.moos
+trap "" SIGINT
 kill -- -$$
-exit 0
+
