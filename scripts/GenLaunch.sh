@@ -54,7 +54,6 @@ cat > $OUTPUT <<EOF
 #!/bin/bash
 #------------------------------------------------------------
 #   Script: launch.sh
-#  Mission: $MISSION
 #   Author: $AUTHOR
 #   LastEd: $DATE
 #------------------------------------------------------------
@@ -80,6 +79,9 @@ MAX_VAMT="20"
 XLAUNCHED="no"
 NOGUI=""
 
+# PATCH
+PATCH=""
+
 EOF
 
 
@@ -104,7 +106,7 @@ cat >> $OUTPUT <<EOF
 for ARGI; do
     CMD_ARGS+=" \${ARGI}"
     if [ "\${ARGI}" = "--help" -o "\${ARGI}" = "-h" ]; then
-	echo "\$ME [OPTIONS] [time_warp]                      "
+	echo "\$ME [OPTIONS] [patchSTR.org] [time_warp]      "
 	echo "                                               "
 	echo "Options:                                       "
 	echo "  --help, -h         Show this help message    " 
@@ -147,6 +149,10 @@ cat >> $OUTPUT <<EOF
 	XLAUNCHED="yes"
     elif [ "\${ARGI}" = "--nogui" -o "\${ARGI}" = "-ng" ]; then
 	NOGUI="--nogui"
+
+    elif [[ "\${ARGI}" == patch*".org" ]]; then
+	PATCH=\$ARGI
+
 EOF
 
 if [ "${MTASC}" = "yes" ]; then
@@ -168,11 +174,26 @@ cat >> $OUTPUT <<EOF
     fi
 done
 
+# If patch provided, check it exists, check gopatch.sh exists.
+if [ "\${PATCH}" != "" ]; then 
+    if [ ! -f "\${PATCH}" ]; then
+	echo "File \$PATCH not found."
+	exit 3
+    elif [ ! command -v gopatch.sh "\$VERBOSE" >/dev/null 2>&1 ]; then
+	echo "gopatch.sh not found. Check moos-ivp/scripts."
+	exit 4
+    fi
+fi
+
 #------------------------------------------------------------
 #  Part 4: Set starting parameters (start pos, vnames etc)
 #------------------------------------------------------------
 INIT_VARS=" --amt=\$VAMT \$VERBOSE "
 ./init_field.sh \$INIT_VARS
+
+# First of two applications of gopatch.sh. Applied to meta_ files
+# and init_ files. No patch file is ok. Exit if it fails.
+gopatch.sh \$VERBOSE \$PATCH >& /dev/null || exit 5
 
 VEHPOS=(\`cat vp_startpos.txt\`)
 VNAMES=(\`cat vp_names.txt\`)
@@ -232,12 +253,14 @@ if [ "\${VERBOSE}" != "" ]; then
     echo "--------------------------------(Monte)-----"
     echo "XLAUNCHED =     [\${XLAUNCHED}]              "
     echo "NOGUI =         [\${NOGUI}]                  "
+    echo "--------------------------------(Patch)-----"
+    echo "PATCH =         [\${PATCH}]                  "
     echo "--------------------------------(Custom)----"
     echo -n "Hit any key to continue launch           "
     read ANSWER
 fi
 
-ARGS="--auto \$TIME_WARP \$VERBOSE \$JUST_MAKE"
+ARGS="--auto \$TIME_WARP \$VERBOSE \$JUST_MAKE \$PATCH"
 
 #------------------------------------------------------------
 #  Part 6: Launch the Vehicle(s)

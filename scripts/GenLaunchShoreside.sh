@@ -71,6 +71,7 @@ JUST_MAKE=""
 AUTO_LAUNCHED="no"
 LAUNCH_GUI="yes"
 VAMT="1"
+PATCH=""
 
 #------------------------------------------------------------ 
 #  Part 3: Check for and handle command-line arguments
@@ -78,7 +79,7 @@ VAMT="1"
 for ARGI; do
     CMD_ARGS+="\${ARGI} "
     if [ "\${ARGI}" = "--help" -o "\${ARGI}" = "-h" ]; then
-	echo "\$ME: [OPTIONS] [time_warp]                     " 
+	echo "\$ME: [OPTIONS] [patchSTR.org] [time_warp]      " 
 	echo "                                               "
 	echo "Options:                                       "
 	echo "  --help, -h         Show this help message    " 
@@ -100,6 +101,8 @@ for ARGI; do
         LAUNCH_GUI="no"
     elif [ "\${ARGI:0:6}" = "--amt=" ]; then
         VAMT="\${ARGI#--amt=*}"
+    elif [[ "\${ARGI}" == patch*".org" ]]; then
+	PATCH=\$ARGI
 
     else
         echo "\$ME: Bad Arg:[\$ARGI]. Exit Code 1."
@@ -142,6 +145,9 @@ fi
 #------------------------------------------------------------ 
 #  Part 6: Create the shoreside mission file
 #------------------------------------------------------------ 
+# First application of patch file before targ files created 
+gopatch.sh \$PATCH
+
 NSFLAGS="--strict --force WARP=\$TIME_WARP VAMT=\$VAMT"
 if [ "\${AUTO_LAUNCHED}" = "no" ]; then
     NSFLAGS="--interactive --force"
@@ -149,6 +155,9 @@ fi
 
 nsplug meta_shoreside.moos targ_shoreside.moos \$NSFLAGS \\
        LAUNCH_GUI=\$LAUNCH_GUI
+
+# Second application of patch file after targ files created 
+gopatch.sh --targ \$PATCH
 
 if [ "\${JUST_MAKE}" = "yes" ]; then
     echo "\$ME: Targ files made; exiting without launch."

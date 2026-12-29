@@ -82,6 +82,9 @@ SHORE_PSHARE="9200"
 XMODE="M300"
 START_POS="x=0,y=0,heading=0"  
 
+# Patch
+PATCH=""
+
 # Custom
 
 #------------------------------------------------------------
@@ -90,7 +93,7 @@ START_POS="x=0,y=0,heading=0"
 for ARGI; do
     CMD_ARGS+=" \${ARGI}"
     if [ "\${ARGI}" = "--help" -o "\${ARGI}" = "-h" ]; then
-	echo "\$ME [OPTIONS] [time_warp]                        "
+	echo "\$ME [OPTIONS] [patchSTR.org] [time_warp]         "
 	echo "                                                 " 
 	echo "Options:                                         "
 	echo "  --help, -h             Show this help message  "
@@ -143,6 +146,9 @@ for ARGI; do
     elif [ "\${ARGI:0:12}" = "--start_pos=" ]; then
         START_POS="\${ARGI#--start_pos=*}"
 
+    elif [[ "\${ARGI}" == patch*".org" ]]; then
+	PATCH=\$ARGI
+
     else 
 	echo "\$ME: Bad Arg:[\$ARGI]. Exit Code 1."
 	exit 1
@@ -190,6 +196,8 @@ if [ "\${VERBOSE}" != "" ]; then
     echo "START_POS =     [\${START_POS}]    "
     echo "------------Fld-------------------"
     echo "FSEAT_IP =      [\${FSEAT_IP}]     "
+    echo "------------Patch-----------------"
+    echo "PATCH =         [\${PATCH}]        "
     echo "------------Custom----------------"
     echo -n "Hit any key to continue launching \$VNAME "
     read ANSWER
@@ -220,6 +228,9 @@ nsplug meta_vehicle.moos targ_\$VNAME.moos \$NSFLAGS WARP=\$TIME_WARP \\
 
 nsplug meta_vehicle.bhv targ_\$VNAME.bhv \$NSFLAGS         \\
        START_POS=\$START_POS         VNAME=\$VNAME         \\
+
+# Second application of patch file after targ files created 
+gopatch.sh --targ \$VERBOSE \$PATCH
 
 if [ "\${JUST_MAKE}" = "yes" ]; then
     echo "\$ME: Targ files made; exiting without launch."
