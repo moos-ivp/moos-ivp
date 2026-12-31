@@ -1,0 +1,15 @@
+
+
+1. Simple
+
+stem1.moos
+patch1.moos
+targ1.moos
+
+nspatch -ms=stem1.moos -mp=patch1.moos -mt=targ.moos
+diff targ.moos targ1.moos
+if [ $? != 0 ]; then
+   echo "Fail Test 1"; exit 1
+else
+   echo "Pass Test 1"; exit 0     
+  

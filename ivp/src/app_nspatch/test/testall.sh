@@ -1,0 +1,98 @@
+#!/bin/bash 
+#------------------------------------------------------------
+#   Script: tests_nspatch.sh
+#   Author: M.Benjamin
+#   LastEd: Dec 2026
+#------------------------------------------------------------
+#  Part 1: Convenience functions: vecho(), get_section()
+# 
+#  vecho(): Conditionally echo if in verbose mode
+#  mtest(): Run a nspatch test on a moos stem,patch file
+#------------------------------------------------------------
+ME=`basename "$0"`
+vecho() { if [ "$VERBOSE" != "" ]; then echo "$ME: $1"; fi }
+
+#------------------------------------------------------------
+#  Part 2: Run a particular test
+#------------------------------------------------------------
+
+VERBOSE="yes"
+TMPTARG="tmp_targ"
+
+patch_test() {
+  local stem="$1"
+  local patch="$2"
+  local targ="$3"
+  local ptype="$4"
+  
+  # Sanity check all three args given and files found.
+  if [ ! -f $stem ]; then
+      vecho "Stem file not found: $stem"; return 1
+  elif [ ! -f $patch ]; then
+      vecho "Patch file not found: $patch"; return 1
+  elif [ ! -f $targ ]; then
+      vecho "Targ file not found: $targ"; return 1
+  elif [ "$ptype" != "moos" -a "$ptype" != "bhv" ]; then
+      vecho "Bad Patch Type:[$ptype] for Stem:$stem"; return 1
+  fi
+
+  # Always rm tmp targ file in case residual one exists.
+    rm -f $TMPTARG
+
+  # Run nspatch and the return value should be 0
+  if [ $ptype = "moos" ]; then
+      nspatch -ms=$stem -mp=$patch -mt=$TMPTARG
+  else
+      nspatch -bs=$stem -bp=$patch -bt=$TMPTARG
+  fi      
+  if [ $? != 0 ]; then
+      vecho "Failed for Stem:$stem"; return 1
+  fi
+
+  # Check that the targ was created
+  if [ ! -f "tmp_targ" ]; then
+      vecho "Failed for Stem:$stem"; return 1
+  fi
+
+  diff $targ $TMPTARG
+  if [ $? != 0 ]; then
+      vecho "Fail Diff Test for Stem:$stem"; return 1
+  fi
+  return 0
+}
+
+
+#------------------------------------------------------------
+#  Part 3: Define all the tests to run
+#------------------------------------------------------------
+tests=("stem1.moos patch1.moos targ1.moos moos")
+#tests+=("-mt=stem1.moos -mp=patch1.org -mt=targ1.org")
+#tests+=("-mt=stem1.moos -mp=patch1.org -mt=targ1.org")
+
+#------------------------------------------------------------
+#  Part 4: Run all the tests
+#------------------------------------------------------------
+allpass=""
+for test in "${tests[@]}"; do
+    stem=$(printf '%s\n' "$test" | awk '{print $1}')
+    patch=$(printf '%s\n' "$test" | awk '{print $2}')
+    targ=$(printf '%s\n' "$test" | awk '{print $3}')
+    ptype=$(printf '%s\n' "$test" | awk '{print $4}')
+
+    patch_test $stem $patch $targ $ptype
+    if [ $? = 0 ]; then
+	echo "PASS: $test"
+    else
+       echo "FAIL: $test"
+       allpass="no"
+    fi
+done
+
+# Always rm tmp targ file to keep the folder clean
+rm -f $TMPTARG
+
+if [ "${allpass}" != "" ]; then
+    exit 1
+fi
+
+exit 0
