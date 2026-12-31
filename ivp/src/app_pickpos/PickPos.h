@@ -79,6 +79,7 @@ class PickPos
   bool   pick();
 
  protected:
+  void setVNameCacheAll();
   void setColorCache();
   void pickPosByFile();
   void pickFileLine();

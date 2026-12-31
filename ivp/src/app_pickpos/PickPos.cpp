@@ -25,6 +25,7 @@
 #include <iostream>
 #include <cstdlib>
 #include <cmath>
+#include <set>
 #include "PickPos.h"
 #include "VQuals.h"
 #include "MBUtils.h"
@@ -89,7 +90,7 @@ PickPos::PickPos()
   m_global_nearest = -1;
   m_reuse = false;
   
-  setVNameCacheOne();
+  setVNameCacheAll();
   setColorCache();
 }
 
@@ -834,6 +835,23 @@ void PickPos::pickGroupNames()
       int alt_val = i % choices;
       string chosen_group = m_groups[alt_val];
       m_pick_groups.push_back(chosen_group);
+    }
+  }
+}
+
+//---------------------------------------------------------
+// Procedure: setVNameCacheAll()
+
+void PickPos::setVNameCacheAll()
+{
+  m_vname_cache.clear();
+  set<string> names;
+  for(auto get_name : {getIndexVName1, getIndexVName2,
+                       getIndexVName3, getIndexVName4}) {
+    for(unsigned int i=0; i<52; i++) {
+      string name = get_name(i);
+      if(names.insert(name).second)
+        m_vname_cache.push_back(name);
     }
   }
 }
