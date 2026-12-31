@@ -25,6 +25,7 @@
 #include <iostream>
 #include <cstdlib>
 #include <cmath>
+#include <set>
 #include "PickPos.h"
 #include "VQuals.h"
 #include "MBUtils.h"
@@ -89,7 +90,7 @@ PickPos::PickPos()
   m_global_nearest = -1;
   m_reuse = false;
   
-  setVNameCacheOne();
+  setVNameCacheAll();
   setColorCache();
 }
 
@@ -839,6 +840,23 @@ void PickPos::pickGroupNames()
 }
 
 //---------------------------------------------------------
+// Procedure: setVNameCacheAll()
+
+void PickPos::setVNameCacheAll()
+{
+  m_vname_cache.clear();
+  set<string> names;
+  for(auto get_name : {getIndexVName1, getIndexVName2,
+                       getIndexVName3, getIndexVName4}) {
+    for(unsigned int i=0; i<52; i++) {
+      string name = get_name(i);
+      if(names.insert(name).second)
+        m_vname_cache.push_back(name);
+    }
+  }
+}
+
+//---------------------------------------------------------
 // Procedure: setVNameCacheOne()
 
 bool PickPos::setVNameCacheOne()
@@ -896,7 +914,7 @@ void PickPos::pickVehicleNames()
   for(unsigned int i=vix; i<m_pick_amt+vix; i++) {
     int index = i % choices;
     if(m_reverse_names)
-      index = (choices-1)-i;
+      index = (choices-1)-index;
 
     m_pick_vnames.push_back(m_vname_cache[index]);
   }

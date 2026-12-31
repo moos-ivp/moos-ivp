@@ -257,7 +257,7 @@ string getIndexVName4(unsigned int ix)
   if(ix == 42) return("quem");
   if(ix == 43) return("rosa");
   if(ix == 44) return("stan");
-  if(ix == 45) return("troy");
+  if(ix == 45) return("toby");
   if(ix == 46) return("ulan");
   if(ix == 47) return("vipp");
   if(ix == 48) return("wood");
