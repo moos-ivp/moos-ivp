@@ -25,7 +25,7 @@ Behavior = BHV_StationKeep
     transit_speed = 99
 }
 
-#abe BHV_Waypoint@return::capture_radius = 8
+~abe BHV_Waypoint@return::capture_radius = 8
 
 BHV_Waypoint@waypt_survey::slip_radius = 90.4
 

@@ -20,10 +20,11 @@ VERBOSE="yes"
 TMPTARG="tmp_targ"
 
 patch_test() {
-  local stem="$1"
-  local patch="$2"
-  local targ="$3"
-  local ptype="$4"
+  local ptype="$1"
+  local stem="$2"
+  local patch="$3"
+  local targ="$4"
+  local vkey="$5"
   
   # Sanity check all three args given and files found.
   if [ ! -f $stem ]; then
@@ -43,7 +44,7 @@ patch_test() {
   if [ $ptype = "moos" ]; then
       nspatch -ms=$stem -mp=$patch -mt=$TMPTARG
   else
-      nspatch -bs=$stem -bp=$patch -bt=$TMPTARG
+      nspatch -bs=$stem -bp=$patch -bt=$TMPTARG --vkey=$vkey
   fi      
   if [ $? != 0 ]; then
       vecho "Failed for Stem:$stem"; return 1
@@ -65,21 +66,23 @@ patch_test() {
 #------------------------------------------------------------
 #  Part 3: Define all the tests to run
 #------------------------------------------------------------
-tests=("stem1.moos patch1.moos targ1.moos moos")
-#tests+=("-mt=stem1.moos -mp=patch1.org -mt=targ1.org")
-#tests+=("-mt=stem1.moos -mp=patch1.org -mt=targ1.org")
+tests=()
+tests+=("moos stem1.moos patch1.moos targ1.moos")
+tests+=("bhv  stem1.bhv  patch1.bhv  targ1.bhv ")
+tests+=("bhv  stem1.bhv  patch1.bhv  targ2.bhv abe")
 
 #------------------------------------------------------------
 #  Part 4: Run all the tests
 #------------------------------------------------------------
 allpass=""
 for test in "${tests[@]}"; do
-    stem=$(printf '%s\n' "$test" | awk '{print $1}')
-    patch=$(printf '%s\n' "$test" | awk '{print $2}')
-    targ=$(printf '%s\n' "$test" | awk '{print $3}')
-    ptype=$(printf '%s\n' "$test" | awk '{print $4}')
+    ptype=$(printf '%s\n' "$test" | awk '{print $1}')
+    stem=$(printf '%s\n' "$test"  | awk '{print $2}')
+    patch=$(printf '%s\n' "$test" | awk '{print $3}')
+    targ=$(printf '%s\n' "$test"  | awk '{print $4}')
+    vkey=$(printf '%s\n' "$test"  | awk '{print $5}')
 
-    patch_test $stem $patch $targ $ptype
+    patch_test $ptype $stem $patch $targ $vkey
     if [ $? = 0 ]; then
 	echo "PASS: $test"
     else
