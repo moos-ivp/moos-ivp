@@ -896,7 +896,7 @@ void PickPos::pickVehicleNames()
   for(unsigned int i=vix; i<m_pick_amt+vix; i++) {
     int index = i % choices;
     if(m_reverse_names)
-      index = (choices-1)-i;
+      index = (choices-1)-index;
 
     m_pick_vnames.push_back(m_vname_cache[index]);
   }
