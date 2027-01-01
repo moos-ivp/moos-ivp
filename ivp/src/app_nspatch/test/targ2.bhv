@@ -53,7 +53,7 @@ Behavior = BHV_Waypoint
   condition = MODE==RETURNING
   endflag   = RETURNED=true
 
-  capture_radius = 5.0
+  capture_radius = 8
      slip_radius = 19.0
            point = 60,-40
 }
