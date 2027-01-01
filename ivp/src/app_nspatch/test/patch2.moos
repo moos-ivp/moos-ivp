@@ -1,2 +1,5 @@
-pHelmIvP:: verbose = false
-pHelmIvP:: behaviors = delta.bhv
+// This patch confirms that adding a new parameter not found in
+// in the config block will be just added to the end of the
+// config block in the targ file
+pHelmIvP::start_engaged = false
+pHelmIvP::behaviors = delta.bhv

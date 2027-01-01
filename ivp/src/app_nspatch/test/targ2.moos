@@ -46,9 +46,14 @@ ProcessConfig = pHelmIvP
 	
   bhv_dir_not_found_ok = true
 
- verbose = false
-   behaviors = delta.bhv
+	  verbose = terse
+  behaviors = alpha.bhv
      domain = course:0:359:360
      domain = speed:0:4:21
+start_engaged = false
+//behaviors = delta.bhv
 }
 
+// This patch confirms that adding a new parameter not found in
+// in the config block will be just added to the end of the
+// config block in the targ file
