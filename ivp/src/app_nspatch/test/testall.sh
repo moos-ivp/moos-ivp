@@ -1,23 +1,30 @@
 #!/bin/bash 
 #------------------------------------------------------------
-#   Script: tests_nspatch.sh
+#   Script: testall.sh
 #   Author: M.Benjamin
 #   LastEd: Dec 2026
 #------------------------------------------------------------
-#  Part 1: Convenience functions: vecho(), get_section()
-# 
-#  vecho(): Conditionally echo if in verbose mode
-#  mtest(): Run a nspatch test on a moos stem,patch file
+#  Part 1: Convenience function: 
+#          vecho(): Conditionally echo if in verbose mode
 #------------------------------------------------------------
 ME=`basename "$0"`
+VERBOSE="yes"
+TMPTARG="tmp_targ"
 vecho() { if [ "$VERBOSE" != "" ]; then echo "$ME: $1"; fi }
 
 #------------------------------------------------------------
-#  Part 2: Run a particular test
+#  Part 2: Define all tests to run (want this at top of file)
 #------------------------------------------------------------
+tests=()
+tests+=("moos stem1.moos patch1.moos targ1.moos")
+tests+=("moos stem1.moos patch2.moos targ2.moos")
+tests+=("moos stem1.moos patch3.moos targ3.moos")
+tests+=("bhv  stem1.bhv  patch1.bhv  targ1.bhv ")
+tests+=("bhv  stem1.bhv  patch1.bhv  targ2.bhv abe")
 
-VERBOSE="yes"
-TMPTARG="tmp_targ"
+#------------------------------------------------------------
+#  Part 3: Define a function for Running a particular test
+#------------------------------------------------------------
 
 patch_test() {
   local ptype="$1"
@@ -61,15 +68,6 @@ patch_test() {
   fi
   return 0
 }
-
-
-#------------------------------------------------------------
-#  Part 3: Define all the tests to run
-#------------------------------------------------------------
-tests=()
-tests+=("moos stem1.moos patch1.moos targ1.moos")
-tests+=("bhv  stem1.bhv  patch1.bhv  targ1.bhv ")
-tests+=("bhv  stem1.bhv  patch1.bhv  targ2.bhv abe")
 
 #------------------------------------------------------------
 #  Part 4: Run all the tests

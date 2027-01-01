@@ -14,7 +14,7 @@ LatOrigin  = 43.825300
 LongOrigin = -70.330400 
 
 //------------------------------------------
-// Antler Config Block
+// Antler configuration block
 
 ProcessConfig = ANTLER
 {
@@ -27,7 +27,7 @@ Run = pFooBar @ NewConsole=false
 }
 
 //------------------------------------------
-// uProcessWatch Config Block
+// uProcessWatch config block
 
 ProcessConfig = uProcessWatch
 {
@@ -40,7 +40,7 @@ ProcessConfig = uProcessWatch
 }
 
 //------------------------------------------
-// pHelmIvP Config Block
+// pHelmIvP config block
 
 ProcessConfig = pHelmIvP
 {
