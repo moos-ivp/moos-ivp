@@ -177,7 +177,7 @@ nsplug meta_vehicle.moos targ_$VNAME.moos $NSFLAGS WARP=$TIME_WARP \
        COLOR=$COLOR                 XMODE=$XMODE         \
        START_POS=$START_POS         FSEAT_IP=$FSEAT_IP
 
-nsplug meta_vehicle.bhv targ_$VNAME.bhv $NSFLAGS \
+nsplug meta_vehicle.bhv targ_$VNAME.bhv $NSFLAGS         \
        START_POS=$START_POS         VNAME=$VNAME         \
        END_POS=$END_POS
 
